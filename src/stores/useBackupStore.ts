@@ -21,7 +21,9 @@ export const useBackupStore = defineStore('backup', () => {
   async function createBackup(name: string, group?: Group) {
     const profileStore = useProfileStore()
     if (!profileStore.activeProfile) return
-    await window.ipcRenderer.invoke('backup:create', profileStore.activeProfile.path, name, group)
+    // Reactive proxies can't be sent over IPC — send a plain copy
+    const plainGroup = group && JSON.parse(JSON.stringify(group))
+    await window.ipcRenderer.invoke('backup:create', profileStore.activeProfile.path, name, plainGroup)
     await loadBackups()
   }
 

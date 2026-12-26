@@ -11,7 +11,7 @@ interface StoreSchema {
   language: string
   theme: string
   groups: Record<string, Group[]>        // profile path → groups
-  topBar: string                         // 'expanded' | 'collapsed' | '' (user hasn't chosen)
+  topBarCollapsed: boolean               // Profiles/Groups bar
 }
 
 const defaults: StoreSchema = {
@@ -24,7 +24,7 @@ const defaults: StoreSchema = {
   language: 'en',
   theme: '',
   groups: {},
-  topBar: '',
+  topBarCollapsed: false,
 }
 
 let _store: ElectronStore<StoreSchema> | null = null
@@ -117,16 +117,17 @@ export function setTheme(theme: string): void {
   store().set('theme', theme)
 }
 
-export function getTopBar(): string {
-  return store().get('topBar')
+export function getTopBarCollapsed(): boolean {
+  return store().get('topBarCollapsed')
 }
 
-export function setTopBar(state: string): void {
-  store().set('topBar', state)
+export function setTopBarCollapsed(collapsed: boolean): void {
+  store().set('topBarCollapsed', collapsed)
 }
 
 // ── Groups ────────────────────────────────────────────────────────────────────
 
+/** Groups are keyed by profile path, so each profile has its own. */
 export function getGroups(profilePath: string): Group[] {
   return store().get('groups')[profilePath] ?? []
 }

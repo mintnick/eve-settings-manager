@@ -126,7 +126,7 @@ async function submit() {
 }
 
 // Enter also confirms IME candidates (Chinese/Japanese/Korean) — don't submit then
-function onNameEnter(e: KeyboardEvent | Event) {
+function onNameEnter(e: Event | KeyboardEvent) {
   if (!(e as KeyboardEvent).isComposing) submit()
 }
 
@@ -145,7 +145,7 @@ defineExpose({ open })
         @input="nameError = ''"
         @keydown.enter.prevent="onNameEnter"
       />
-      <div v-if="nameError" class="profile-name-error">{{ nameError }}</div>
+      <div v-if="nameError" class="name-error">{{ nameError }}</div>
     </template>
 
     <div v-if="picksMembers" class="group-picker" :class="{ 'group-picker-spaced': hasName }">

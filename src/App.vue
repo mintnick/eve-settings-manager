@@ -6,12 +6,12 @@ import { useProfileStore } from './stores/useProfileStore'
 import { useSettingsStore } from './stores/useSettingsStore'
 import { useBackupStore } from './stores/useBackupStore'
 import { useGroupStore } from './stores/useGroupStore'
+import FileActions from './components/FileActions.vue'
+import FileGroupsDialog from './components/FileGroupsDialog.vue'
 import GroupBadges from './components/GroupBadges.vue'
 import GroupColorPicker from './components/GroupColorPicker.vue'
-import FileGroupsDialog from './components/FileGroupsDialog.vue'
-import GroupIcon from './components/GroupIcon.vue'
 import GroupDialog from './components/GroupDialog.vue'
-import type { CharFile, SettingsFile, Backup, Group } from './types'
+import type { SettingsFile, Backup, Group } from './types'
 import {
   FolderOpened,
   Files,
@@ -20,7 +20,6 @@ import {
   Warning,
   DocumentCopy,
   RefreshLeft,
-  Share,
   Delete,
   Sunny,
   Moon,
@@ -79,15 +78,15 @@ function inActiveGroup(file: SettingsFile): boolean {
 // What the tables show, and therefore what a sync can reach: the whole profile or one group
 const visibleCharFiles = computed(() => settingsStore.charFiles.filter(inActiveGroup))
 const visibleUserFiles = computed(() => settingsStore.userFiles.filter(inActiveGroup))
-const actionsWidth = computed(() => groupStore.activeGroup ? 124 : 98)
+const actionsWidth = computed(() => groupStore.activeGroup ? 124 : 98) // 4 or 3 icons
+
+function emptyText(noFiles: string): string {
+  if (groupStore.activeGroup) return t('group.noMembers')
+  return profileStore.activeProfile ? noFiles : t('table.selectProfile')
+}
 
 const ALL_TAB = 'all'
 const groupTab = computed(() => groupStore.activeGroupId ?? ALL_TAB)
-
-function removeFromGroup(file: SettingsFile) {
-  const group = groupStore.activeGroup
-  if (group) groupStore.removeMember(group.id, file.filename)
-}
 
 function confirmDisbandGroup() {
   const group = groupStore.activeGroup
@@ -102,30 +101,22 @@ function confirmDisbandGroup() {
 }
 
 // ── Collapsible Profiles/Groups bar ────────────────────────────────────────────
-const topBarChoice = ref('')
-const topBarReady = ref(false)
-const topBarExpanded = computed(() => topBarChoice.value !== 'collapsed' || !profileStore.profiles.length)
+const topBarCollapsed = ref(false)
+const topBarReady = ref(false) // hides the bar until the saved state is known, so it doesn't jump
+// Without profiles there is nothing to summarize, and the + button must be reachable
+const topBarExpanded = computed(() => !topBarCollapsed.value || !profileStore.profiles.length)
 
-async function setTopBarExpanded(expanded: boolean) {
-  topBarChoice.value = expanded ? 'expanded' : 'collapsed'
-  await window.ipcRenderer.invoke('store:set-top-bar', topBarChoice.value)
+async function setTopBarCollapsed(collapsed: boolean) {
+  topBarCollapsed.value = collapsed
+  await window.ipcRenderer.invoke('store:set-top-bar-collapsed', collapsed)
 }
 
 onMounted(async () => {
-  topBarChoice.value = await window.ipcRenderer.invoke('store:get-top-bar')
+  topBarCollapsed.value = await window.ipcRenderer.invoke('store:get-top-bar-collapsed')
   topBarReady.value = true
 })
 
-function formatDate(ms: number) {
-  const d = new Date(ms)
-  const date = d.getFullYear() + '-' +
-    String(d.getMonth() + 1).padStart(2, '0') + '-' +
-    String(d.getDate()).padStart(2, '0')
-  const time = String(d.getHours()).padStart(2, '0') + ':' +
-    String(d.getMinutes()).padStart(2, '0')
-  return `${date} ${time}`
-}
-
+// ── Dates ──────────────────────────────────────────────────────────────────────
 function formatDateOnly(ms: number) {
   const d = new Date(ms)
   return d.getFullYear() + '-' +
@@ -133,6 +124,14 @@ function formatDateOnly(ms: number) {
     String(d.getDate()).padStart(2, '0')
 }
 
+function formatDate(ms: number) {
+  const d = new Date(ms)
+  return formatDateOnly(ms) + ' ' +
+    String(d.getHours()).padStart(2, '0') + ':' +
+    String(d.getMinutes()).padStart(2, '0')
+}
+
+// ── Backup ─────────────────────────────────────────────────────────────────────
 const backupDialog = ref(false)
 const backupName = ref('')
 const backupGroup = ref<Group | null>(null) // null = whole profile
@@ -146,8 +145,8 @@ function openBackupDialog() {
 function openGroupBackupDialog() {
   const group = groupStore.activeGroup
   if (!group) return
-  // The name becomes a folder name, so replace characters that aren't allowed in one
   const profile = profileStore.activeProfile?.name ?? ''
+  // The name becomes a folder name, so replace characters that aren't allowed in one
   backupName.value = `${profile} - ${group.name.replace(/[\\/:*?"<>|]/g, '_')} ${formatDateOnly(Date.now())}`
   backupGroup.value = group
   backupDialog.value = true
@@ -165,24 +164,17 @@ function revealBackup(path: string) {
 async function confirmBackup() {
   const name = backupName.value.trim()
   if (!name) return
-  // Plain copy: reactive proxies can't be sent over IPC
-  const group: Group | undefined = backupGroup.value ? JSON.parse(JSON.stringify(backupGroup.value)) : undefined
-  const exists = backupStore.backups.some(b => b.name === name && b.type === 'folder')
-  if (exists) {
-    ;(document.activeElement as HTMLElement)?.blur()
-    backupDialog.value = false
-    openWarnDialog(
-      t('warn.backupExistsDetail', { name }),
-      async () => { await backupStore.createBackup(name, group) },
-      t('warn.backupExistsTitle'),
-      false,
-      'confirm',
-    )
-    return
-  }
+  const group = backupGroup.value ?? undefined
+  // Drop focus first, or releasing Enter would press the button again
   ;(document.activeElement as HTMLElement)?.blur()
   backupDialog.value = false
-  await backupStore.createBackup(name, group)
+  await confirmOverwrite(name, 'folder', () => backupStore.createBackup(name, group))
+}
+
+/** Runs `create` right away, or after a confirmation if a backup with that name exists. */
+async function confirmOverwrite(name: string, type: Backup['type'], create: () => Promise<void>) {
+  if (!backupStore.backups.some(b => b.name === name && b.type === type)) return create()
+  openWarnDialog(t('warn.backupExistsDetail', { name }), create, t('warn.backupExistsTitle'), false, 'confirm')
 }
 
 async function createFileBackupDirect(file: SettingsFile) {
@@ -190,18 +182,7 @@ async function createFileBackupDirect(file: SettingsFile) {
   const displayName = file.type === 'char'
     ? (file.charName ?? settingsStore.charNames[file.id])
     : undefined // named by backupDisplayName in the current language
-  const exists = backupStore.backups.some(b => b.name === name && b.type === 'file')
-  if (exists) {
-    openWarnDialog(
-      t('warn.backupExistsDetail', { name }),
-      async () => { await backupStore.createFileBackup(file.path, name, displayName) },
-      t('warn.backupExistsTitle'),
-      false,
-      'confirm',
-    )
-    return
-  }
-  await backupStore.createFileBackup(file.path, name, displayName)
+  await confirmOverwrite(name, 'file', () => backupStore.createFileBackup(file.path, name, displayName))
 }
 
 // ── Sync ──────────────────────────────────────────────────────────────────────
@@ -216,8 +197,8 @@ const syncTargets = computed(() => {
   return pool.filter(f => f.path !== src.path)
 })
 
-function syncTargetLabel(file: SettingsFile): string {
-  if (file.type === 'char') return (file as CharFile).charName ?? file.id
+function fileLabel(file: SettingsFile): string {
+  if (file.type === 'char') return file.charName ?? file.id
   const note = settingsStore.descriptions[file.filename]
   const name = t('table.accountName', { id: file.id })
   return note ? `${name} — ${note}` : name
@@ -256,9 +237,10 @@ const warnTitle = ref('')
 const warnDetail = ref('')
 const warnShowSuggest = ref(true)
 const warnAction = ref<(() => Promise<void>) | null>(null)
-const warnType = ref<'confirm' | 'danger' | 'neutral'>('danger')
+type WarnType = 'confirm' | 'danger' | 'neutral' // color of the proceed button
+const warnType = ref<WarnType>('danger')
 
-function openWarnDialog(detail: string, action: () => Promise<void>, title?: string, showSuggest = true, type: 'confirm' | 'danger' | 'neutral' = 'danger') {
+function openWarnDialog(detail: string, action: () => Promise<void>, title?: string, showSuggest = true, type: WarnType = 'danger') {
   warnTitle.value = title ?? ''
   warnDetail.value = detail
   warnShowSuggest.value = showSuggest
@@ -391,19 +373,13 @@ async function confirmProfileDialog() {
   profileNameError.value = ''
   if (profileDialogMode.value === 'create') {
     await profileStore.createProfile(name)
-    const created = profileStore.profiles.find(p => p.name === name)
-    if (created) await profileStore.selectProfile(created)
   } else if (profileDialogMode.value === 'rename') {
-    const oldName = profileStore.activeProfile!.name
-    await profileStore.renameProfile(oldName, name)
-    const renamed = profileStore.profiles.find(p => p.name === name)
-    if (renamed) await profileStore.selectProfile(renamed)
-  } else if (profileDialogMode.value === 'duplicate') {
-    const sourceName = profileStore.activeProfile!.name
-    await profileStore.duplicateProfile(sourceName, name)
-    const duped = profileStore.profiles.find(p => p.name === name)
-    if (duped) await profileStore.selectProfile(duped)
+    await profileStore.renameProfile(profileStore.activeProfile!.name, name)
+  } else {
+    await profileStore.duplicateProfile(profileStore.activeProfile!.name, name)
   }
+  const result = profileStore.profiles.find(p => p.name === name)
+  if (result) await profileStore.selectProfile(result)
 }
 
 function confirmDeleteProfile() {
@@ -618,18 +594,18 @@ async function setLanguage(lang: string) {
         </div>
         <div class="sidebar-tools">
           <el-tooltip :content="isDark ? t('actions.lightMode') : t('actions.darkMode')" :hide-after="0" placement="top">
-            <el-icon class="theme-toggle-btn" @click="toggleTheme()">
+            <el-icon class="sidebar-tool-btn" @click="toggleTheme()">
               <Sunny v-if="isDark" />
               <Moon v-else />
             </el-icon>
           </el-tooltip>
           <el-tooltip content="GitHub" :hide-after="0" placement="top">
-            <el-icon class="theme-toggle-btn" @click="openGitHub()">
+            <el-icon class="sidebar-tool-btn" @click="openGitHub()">
               <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.477 2 12c0 4.418 2.865 8.166 6.839 9.489.5.092.682-.217.682-.482 0-.237-.009-.868-.013-1.703-2.782.604-3.369-1.34-3.369-1.34-.454-1.156-1.11-1.463-1.11-1.463-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.831.092-.646.35-1.086.636-1.336-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.029-2.683-.103-.253-.446-1.27.098-2.647 0 0 .84-.269 2.75 1.025A9.578 9.578 0 0 1 12 6.836a9.59 9.59 0 0 1 2.504.337c1.909-1.294 2.747-1.025 2.747-1.025.546 1.377.202 2.394.1 2.647.64.699 1.028 1.592 1.028 2.683 0 3.842-2.339 4.687-4.566 4.935.359.309.678.919.678 1.852 0 1.336-.012 2.415-.012 2.741 0 .267.18.578.688.48C19.138 20.163 22 16.418 22 12c0-5.523-4.477-10-10-10z"/></svg>
             </el-icon>
           </el-tooltip>
           <el-tooltip :content="t('actions.help')" :hide-after="0" placement="top">
-            <el-icon class="theme-toggle-btn" @click="infoDialog = true"><QuestionFilled /></el-icon>
+            <el-icon class="sidebar-tool-btn" @click="infoDialog = true"><QuestionFilled /></el-icon>
           </el-tooltip>
         </div>
       </aside>
@@ -642,7 +618,7 @@ async function setLanguage(lang: string) {
           v-if="topBarReady && !topBarExpanded"
           class="top-bar-slim"
           aria-expanded="false"
-          @click="setTopBarExpanded(true)"
+          @click="setTopBarCollapsed(false)"
         >
           <span class="top-bar-slim-profile">{{ profileStore.activeProfile?.name }}</span>
           <el-icon><ArrowRight /></el-icon>
@@ -689,7 +665,7 @@ async function setLanguage(lang: string) {
                 class="top-bar-fold"
                 aria-expanded="true"
                 :title="t('group.collapse')"
-                @click="setTopBarExpanded(false)"
+                @click="setTopBarCollapsed(true)"
               >{{ t('group.fold') }} <el-icon><ArrowUp /></el-icon></button>
             </div>
           </div>
@@ -716,7 +692,7 @@ async function setLanguage(lang: string) {
 
           <!-- Actions for whatever is selected above: one group, or the profile itself -->
           <div v-if="groupStore.activeGroup" class="scope-actions">
-            <GroupColorPicker :color="groupStore.activeGroup.color ?? ''" @select="groupStore.setColor(groupStore.activeGroup.id, $event)" />
+            <GroupColorPicker :color="groupStore.activeGroup.color" @select="groupStore.setColor(groupStore.activeGroup.id, $event)" />
             <el-button @click="groupDialog?.open('add')"><el-icon class="mr-1"><User /></el-icon>{{ t('group.addMembers') }}</el-button>
             <el-button :disabled="!visibleCharFiles.length && !visibleUserFiles.length" @click="openGroupBackupDialog()"><el-icon class="mr-1"><CopyDocument /></el-icon>{{ t('group.backup') }}</el-button>
             <el-button @click="groupDialog?.open('rename')"><el-icon class="mr-1"><EditPen /></el-icon>{{ t('group.rename') }}</el-button>
@@ -747,12 +723,12 @@ async function setLanguage(lang: string) {
         <div v-else class="tables-row">
 
           <!-- Characters -->
-          <div class="table-col table-col-char">
+          <div class="table-col">
             <div class="table-label">{{ t('table.characters') }}</div>
             <el-table
               :data="visibleCharFiles"
               size="small"
-              :empty-text="groupStore.activeGroup ? t('group.noMembers') : profileStore.activeProfile ? t('table.noCharFiles') : t('table.selectProfile')"
+              :empty-text="emptyText(t('table.noCharFiles'))"
               class="settings-table"
             >
               <el-table-column prop="charName" :label="t('table.colCharacter')" sortable min-width="45">
@@ -769,20 +745,12 @@ async function setLanguage(lang: string) {
               </el-table-column>
               <el-table-column :width="actionsWidth" class-name="row-actions">
                 <template #default="{ row }">
-                  <div class="row-actions-cell">
-                    <el-tooltip :content="t('table.backupFile')" :hide-after="0" placement="top">
-                      <el-icon class="row-icon backup-icon" @click.stop="createFileBackupDirect(row)"><DocumentCopy /></el-icon>
-                    </el-tooltip>
-                    <el-tooltip :content="groupStore.activeGroup ? t('group.syncTip', { name: groupStore.activeGroup.name }) : t('table.syncTip')" :hide-after="0" placement="top">
-                      <el-icon class="row-icon sync-icon" @click.stop="openSyncDialog(row)"><Share /></el-icon>
-                    </el-tooltip>
-                    <el-tooltip :content="t('group.edit')" :hide-after="0" placement="top">
-                      <el-icon class="row-icon group-edit-icon" @click.stop="fileGroupsDialog?.open(row, syncTargetLabel(row))"><GroupIcon /></el-icon>
-                    </el-tooltip>
-                    <el-tooltip v-if="groupStore.activeGroup" :content="t('group.removeMember')" :hide-after="0" placement="top">
-                      <el-icon class="row-icon group-remove-icon" @click.stop="removeFromGroup(row)"><Close /></el-icon>
-                    </el-tooltip>
-                  </div>
+                  <FileActions
+                    :file="row"
+                    @backup="createFileBackupDirect(row)"
+                    @sync="openSyncDialog(row)"
+                    @edit-groups="fileGroupsDialog?.open(row, fileLabel(row))"
+                  />
                 </template>
               </el-table-column>
             </el-table>
@@ -791,12 +759,12 @@ async function setLanguage(lang: string) {
           <div class="table-divider" />
 
           <!-- Accounts -->
-          <div class="table-col table-col-account">
+          <div class="table-col">
             <div class="table-label">{{ t('table.accounts') }}</div>
             <el-table
               :data="visibleUserFiles"
               size="small"
-              :empty-text="groupStore.activeGroup ? t('group.noMembers') : profileStore.activeProfile ? t('table.noAccountFiles') : t('table.selectProfile')"
+              :empty-text="emptyText(t('table.noAccountFiles'))"
               class="settings-table"
             >
               <el-table-column prop="id" :label="t('table.colAccountId')" sortable width="130">
@@ -828,20 +796,12 @@ async function setLanguage(lang: string) {
               </el-table-column>
               <el-table-column :width="actionsWidth" class-name="row-actions">
                 <template #default="{ row }">
-                  <div class="row-actions-cell">
-                    <el-tooltip :content="t('table.backupFile')" :hide-after="0" placement="top">
-                      <el-icon class="row-icon backup-icon" @click.stop="createFileBackupDirect(row)"><DocumentCopy /></el-icon>
-                    </el-tooltip>
-                    <el-tooltip :content="groupStore.activeGroup ? t('group.syncTip', { name: groupStore.activeGroup.name }) : t('table.syncTipAccount')" :hide-after="0" placement="top">
-                      <el-icon class="row-icon sync-icon" @click.stop="openSyncDialog(row)"><Share /></el-icon>
-                    </el-tooltip>
-                    <el-tooltip :content="t('group.edit')" :hide-after="0" placement="top">
-                      <el-icon class="row-icon group-edit-icon" @click.stop="fileGroupsDialog?.open(row, syncTargetLabel(row))"><GroupIcon /></el-icon>
-                    </el-tooltip>
-                    <el-tooltip v-if="groupStore.activeGroup" :content="t('group.removeMember')" :hide-after="0" placement="top">
-                      <el-icon class="row-icon group-remove-icon" @click.stop="removeFromGroup(row)"><Close /></el-icon>
-                    </el-tooltip>
-                  </div>
+                  <FileActions
+                    :file="row"
+                    @backup="createFileBackupDirect(row)"
+                    @sync="openSyncDialog(row)"
+                    @edit-groups="fileGroupsDialog?.open(row, fileLabel(row))"
+                  />
                 </template>
               </el-table-column>
             </el-table>
@@ -854,7 +814,7 @@ async function setLanguage(lang: string) {
     <!-- Profile name dialog -->
     <el-dialog v-model="profileDialog" :title="profileDialogTitle" width="360px" @keydown.enter="confirmProfileDialog" @open="profileNameError = ''">
       <el-input v-model="profileName" :placeholder="t('profile.namePlaceholder')" autofocus @input="profileNameError = ''" />
-      <div v-if="profileNameError" class="profile-name-error">{{ profileNameError }}</div>
+      <div v-if="profileNameError" class="name-error">{{ profileNameError }}</div>
       <template #footer>
         <el-button @click="profileDialog = false">{{ t('dialog.cancel') }}</el-button>
         <el-button type="primary" @click="confirmProfileDialog">{{ t('dialog.save') }}</el-button>
@@ -875,7 +835,7 @@ async function setLanguage(lang: string) {
     <FileGroupsDialog ref="fileGroupsDialog" @create="groupDialog?.open('create', $event)" />
 
     <!-- Sync picker dialog -->
-    <el-dialog v-model="syncDialog" :title="syncSource ? t('dialog.syncFrom', { name: syncTargetLabel(syncSource) }) : ''" width="400px">
+    <el-dialog v-model="syncDialog" :title="syncSource ? t('dialog.syncFrom', { name: fileLabel(syncSource) }) : ''" width="400px">
       <p class="sync-scope">{{ syncScope }}</p>
       <div v-if="syncTargets.length" class="sync-dialog-body">
         <div class="sync-select-all">
@@ -886,7 +846,7 @@ async function setLanguage(lang: string) {
             v-for="file in syncTargets"
             :key="file.path"
             :value="file.path"
-          >{{ syncTargetLabel(file) }}</el-checkbox>
+          >{{ fileLabel(file) }}</el-checkbox>
         </el-checkbox-group>
       </div>
       <p v-else class="sync-no-targets">{{ t('dialog.syncNoTargets') }}</p>
@@ -1249,7 +1209,7 @@ html:not(.dark) { --profile-color: #042274; --group-color: #147614; }
   --el-button-active-text-color: var(--el-color-danger);
   --el-button-active-border-color: var(--el-color-danger);
 }
-.profile-name-error { font-size: 12px; color: var(--el-color-danger); margin-top: 6px; }
+.name-error { font-size: 12px; color: var(--el-color-danger); margin-top: 6px; }
 
 /* Tables */
 .tables-row {
@@ -1259,8 +1219,6 @@ html:not(.dark) { --profile-color: #042274; --group-color: #147614; }
   min-height: 0;
 }
 .table-col { flex: 1; padding: 12px; min-width: 0; display: flex; flex-direction: column; }
-.table-col-char { flex: 3; }
-.table-col-account { flex: 3; }
 .table-label {
   font-size: 15px;
   font-weight: 600;
@@ -1286,30 +1244,13 @@ html:not(.dark) { --profile-color: #042274; --group-color: #147614; }
   gap: 22px;
   padding: 4px 8px 10px;
 }
-.theme-toggle-btn {
+.sidebar-tool-btn {
   cursor: pointer;
   font-size: 18px !important;
   color: var(--el-text-color-secondary);
 }
-.theme-toggle-btn:hover { color: var(--el-text-color-primary); }
+.sidebar-tool-btn:hover { color: var(--el-text-color-primary); }
 
-/* Row actions */
-.row-actions-cell {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.row-icon {
-  cursor: pointer;
-  font-size: 18px !important;
-}
-.notes-icon { color: var(--el-text-color-secondary) !important; }
-.notes-icon:hover { color: var(--el-text-color-primary) !important; }
-.backup-icon { color: var(--el-color-primary) !important; }
-.sync-icon { color: #4caf6e !important; }
-.group-edit-icon { font-size: 20px !important; color: #e0912f !important; }
-.group-remove-icon { color: var(--el-text-color-secondary) !important; }
-.group-remove-icon:hover { color: var(--el-text-color-primary) !important; }
 .name-cell { display: flex; flex-direction: column; min-width: 0; line-height: 20px; }
 .name-cell-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .notes-cell {

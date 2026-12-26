@@ -13,7 +13,7 @@ import {
   getCustomEveFolder, setCustomEveFolder,
   getLanguage, setLanguage,
   getTheme, setTheme,
-  getTopBar, setTopBar,
+  getTopBarCollapsed, setTopBarCollapsed,
   getGroups, setGroups, moveGroups, copyGroups, restoreGroup,
 } from './store.js'
 
@@ -85,8 +85,8 @@ export function registerIpcHandlers(): void {
   ipcMain.handle('store:set-language', (_e, lang: string) => setLanguage(lang))
   ipcMain.handle('store:get-theme', () => getTheme())
   ipcMain.handle('store:set-theme', (_e, theme: string) => setTheme(theme))
-  ipcMain.handle('store:get-top-bar', () => getTopBar())
-  ipcMain.handle('store:set-top-bar', (_e, state: string) => setTopBar(state))
+  ipcMain.handle('store:get-top-bar-collapsed', () => getTopBarCollapsed())
+  ipcMain.handle('store:set-top-bar-collapsed', (_e, collapsed: boolean) => setTopBarCollapsed(collapsed))
   ipcMain.handle('store:get-groups', (_e, profilePath: string) => getGroups(profilePath))
   ipcMain.handle('store:set-groups', (_e, profilePath: string, groups: Group[]) => setGroups(profilePath, groups))
 }

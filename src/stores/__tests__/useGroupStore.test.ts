@@ -98,14 +98,6 @@ describe('useGroupStore', () => {
     expect(saved[A.path][2].color).toBe('#8c8a8c')
   })
 
-  it('assigns distinct colors to groups saved without one', async () => {
-    saved[A.path] = [{ id: '1', name: 'X', members: [] }, { id: '2', name: 'Y', members: [] }]
-    const store = useGroupStore()
-    await store.loadGroups()
-    expect(store.groups[0].color).toBeTruthy()
-    expect(store.groups[1].color).not.toBe(store.groups[0].color)
-  })
-
   it('setGroupsOf puts a file in exactly the given groups, leaving other members alone', async () => {
     const store = useGroupStore()
     await store.loadGroups()

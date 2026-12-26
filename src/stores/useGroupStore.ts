@@ -22,15 +22,20 @@ export const useGroupStore = defineStore('group', () => {
     if (!path) return
     const loaded: Group[] = await window.ipcRenderer.invoke('store:get-groups', path)
     // Ignore the result if another profile was selected meanwhile
-    if (loadedPath.value !== path) return
-    for (const g of loaded) g.color ??= nextGroupColor(loaded.flatMap(x => x.color ?? []))
-    groups.value = loaded
+    if (loadedPath.value === path) groups.value = loaded
   }
 
   async function save() {
     if (!loadedPath.value) return
     // Reactive proxies can't be sent over IPC — send a plain copy
     await window.ipcRenderer.invoke('store:set-groups', loadedPath.value, JSON.parse(JSON.stringify(groups.value)))
+  }
+
+  async function updateGroup(id: string, change: (group: Group) => void) {
+    const group = groups.value.find(g => g.id === id)
+    if (!group) return
+    change(group)
+    await save()
   }
 
   function selectGroup(id: string | null) {
@@ -48,24 +53,18 @@ export const useGroupStore = defineStore('group', () => {
 
   async function createGroup(name: string, members: string[]) {
     const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 8)
-    const color = nextGroupColor(groups.value.flatMap(g => g.color ?? []))
+    const color = nextGroupColor(groups.value.map(g => g.color))
     groups.value.push({ id, name, color, members: [...members] })
     activeGroupId.value = id
     await save()
   }
 
   async function renameGroup(id: string, name: string) {
-    const group = groups.value.find(g => g.id === id)
-    if (!group) return
-    group.name = name
-    await save()
+    await updateGroup(id, g => { g.name = name })
   }
 
   async function setColor(id: string, color: string) {
-    const group = groups.value.find(g => g.id === id)
-    if (!group) return
-    group.color = color
-    await save()
+    await updateGroup(id, g => { g.color = color })
   }
 
   /** Removes the group only — settings files are never touched. */
@@ -76,17 +75,11 @@ export const useGroupStore = defineStore('group', () => {
   }
 
   async function addMembers(id: string, filenames: string[]) {
-    const group = groups.value.find(g => g.id === id)
-    if (!group) return
-    group.members = [...new Set([...group.members, ...filenames])]
-    await save()
+    await updateGroup(id, g => { g.members = [...new Set([...g.members, ...filenames])] })
   }
 
   async function removeMember(id: string, filename: string) {
-    const group = groups.value.find(g => g.id === id)
-    if (!group) return
-    group.members = group.members.filter(f => f !== filename)
-    await save()
+    await updateGroup(id, g => { g.members = g.members.filter(f => f !== filename) })
   }
 
   /** Makes a file a member of exactly the given groups. */

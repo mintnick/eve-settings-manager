@@ -33,7 +33,7 @@ export type SettingsFile = CharFile | UserFile
 export interface Group {
   id: string
   name: string
-  color?: string     // missing only in groups saved before colors existed
+  color: string
   members: string[]
 }
 
@@ -45,14 +45,6 @@ export interface Backup {
   createdAt: number
   fileCount: number
   groupName?: string // set on group backups: restoring brings this group back
-}
-
-export interface SavedSnapshot {
-  name: string
-  path: string
-  fileType: 'char' | 'user'
-  server: string
-  createdAt: number
 }
 
 export interface ServerStatus {

@@ -35,7 +35,7 @@ import {
   getLanguage, setLanguage,
   getTheme, setTheme,
   getCachedCharNames, setCachedCharNames,
-  getTopBar, setTopBar,
+  getTopBarCollapsed, setTopBarCollapsed,
   getGroups, setGroups, moveGroups, copyGroups, restoreGroup,
 } from '../store.js'
 
@@ -168,18 +168,18 @@ describe('charNames cache', () => {
 
 // ── Top bar ───────────────────────────────────────────────────────────────────
 
-describe('topBar', () => {
-  it('is empty until the user chooses, then round-trips', () => {
-    expect(getTopBar()).toBe('')
-    setTopBar('collapsed')
-    expect(getTopBar()).toBe('collapsed')
+describe('topBarCollapsed', () => {
+  it('is expanded by default, then round-trips', () => {
+    expect(getTopBarCollapsed()).toBe(false)
+    setTopBarCollapsed(true)
+    expect(getTopBarCollapsed()).toBe(true)
   })
 })
 
 // ── Groups ────────────────────────────────────────────────────────────────────
 
 describe('groups', () => {
-  const mining = { id: 'g1', name: 'Mining', members: ['core_char_1.dat', 'core_user_2.dat'] }
+  const mining = { id: 'g1', name: 'Mining', color: '#3fae3f', members: ['core_char_1.dat', 'core_user_2.dat'] }
 
   it('returns an empty list for a profile without groups', () => {
     expect(getGroups('/eve/settings_None')).toEqual([])
@@ -218,7 +218,7 @@ describe('groups', () => {
   })
 
   it('restoreGroup adds missing members to a group that still exists', () => {
-    const renamed = { id: 'g1', name: 'Ice', members: ['core_char_9.dat', 'core_char_1.dat'] }
+    const renamed = { id: 'g1', name: 'Ice', color: '#e0912f', members: ['core_char_9.dat', 'core_char_1.dat'] }
     setGroups('/eve/settings_R2', [renamed])
     restoreGroup('/eve/settings_R2', mining)
     expect(getGroups('/eve/settings_R2')).toEqual([
