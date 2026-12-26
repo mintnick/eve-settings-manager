@@ -135,6 +135,6 @@ export default {
     noGroups: 'Brak grup',
     fold: 'Zwiń',
     profileHelp: 'Pozwala jednej postaci przełączać się między ustawieniami w zależności od sytuacji.',
-    groupHelp: 'Pozwala różnym postaciom używać tych samych ustawień.',
+    groupHelp: 'Pozwala różnym postaciom w tym samym profilu używać tych samych ustawień. Każdy profil ma własne grupy.',
   },
 }

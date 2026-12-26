@@ -135,6 +135,6 @@ export default {
     noGroups: 'Noch keine Gruppen',
     fold: 'Einklappen',
     profileHelp: 'Damit kann ein Charakter je nach Situation zwischen verschiedenen Einstellungen wechseln.',
-    groupHelp: 'Damit können verschiedene Charaktere dieselben Einstellungen verwenden.',
+    groupHelp: 'Damit können verschiedene Charaktere innerhalb eines Profils dieselben Einstellungen verwenden. Jedes Profil hat seine eigenen Gruppen.',
   },
 }

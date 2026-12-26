@@ -135,6 +135,6 @@ export default {
     noGroups: 'Aún no hay grupos',
     fold: 'Contraer',
     profileHelp: 'Permite que un mismo personaje cambie de configuración según la situación.',
-    groupHelp: 'Permite que varios personajes usen la misma configuración.',
+    groupHelp: 'Permite que varios personajes de un mismo perfil usen la misma configuración. Cada perfil tiene sus propios grupos.',
   },
 }

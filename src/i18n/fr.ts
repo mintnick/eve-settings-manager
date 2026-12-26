@@ -135,6 +135,6 @@ export default {
     noGroups: 'Aucun groupe',
     fold: 'Réduire',
     profileHelp: 'Permet à un même personnage de changer de paramètres selon la situation.',
-    groupHelp: 'Permet à plusieurs personnages d’utiliser les mêmes paramètres.',
+    groupHelp: 'Permet à plusieurs personnages d’un même profil d’utiliser les mêmes paramètres. Chaque profil a ses propres groupes.',
   },
 }

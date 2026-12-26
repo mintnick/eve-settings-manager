@@ -136,6 +136,6 @@ export default {
     noGroups: '还没有分组',
     fold: '收起',
     profileHelp: '让同一个角色在不同情况下切换不同的设置。',
-    groupHelp: '让不同的角色使用同一套设置。',
+    groupHelp: '在同一个配置文件内，让不同的角色使用同一套设置。每个配置文件都有各自的分组。',
   },
 }

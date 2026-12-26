@@ -135,6 +135,6 @@ export default {
     noGroups: 'No groups yet',
     fold: 'Collapse',
     profileHelp: 'Lets one character switch between different settings for different situations.',
-    groupHelp: 'Lets different characters share the same settings.',
+    groupHelp: 'Lets different characters within the same profile share the same settings. Each profile has its own groups.',
   },
 }

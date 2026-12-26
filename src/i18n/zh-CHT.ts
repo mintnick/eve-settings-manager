@@ -136,6 +136,6 @@ export default {
     noGroups: '尚無群組',
     fold: '收合',
     profileHelp: '讓同一個角色在不同情況下切換不同的設定。',
-    groupHelp: '讓不同的角色使用同一套設定。',
+    groupHelp: '在同一個設定檔內，讓不同的角色使用同一套設定。每個設定檔都有各自的群組。',
   },
 }
