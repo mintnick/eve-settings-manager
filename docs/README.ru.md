@@ -121,3 +121,10 @@ EVE Online® и все связанные названия, логотипы и 
 ## Лицензия
 
 MIT — см. [LICENSE](../LICENSE).
+
+---
+
+## Благодарности
+
+- [@Bombe](https://github.com/Bombe) — за вклад в первую версию приложения.
+- [@VenomKnightS](https://github.com/VenomKnightS) — за идею групп персонажей, впервые реализованную в [eve-settings-manager-groups](https://github.com/VenomKnightS/eve-settings-manager-groups).

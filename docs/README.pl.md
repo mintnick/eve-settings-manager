@@ -121,3 +121,10 @@ EVE Online® oraz wszystkie powiązane nazwy, logotypy i zasoby są własności�
 ## Licencja
 
 MIT — zobacz [LICENSE](../LICENSE).
+
+---
+
+## Podziękowania
+
+- [@Bombe](https://github.com/Bombe) — za wkład w pierwotną wersję aplikacji.
+- [@VenomKnightS](https://github.com/VenomKnightS) — za pomysł na grupy postaci, po raz pierwszy zrealizowany w [eve-settings-manager-groups](https://github.com/VenomKnightS/eve-settings-manager-groups).

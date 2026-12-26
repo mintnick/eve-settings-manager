@@ -121,3 +121,10 @@ EVE Online® および関連するすべての名称、ロゴ、アセットは 
 ## ライセンス
 
 MIT — 詳細は [LICENSE](../LICENSE) を参照してください。
+
+---
+
+## 謝辞
+
+- [@Bombe](https://github.com/Bombe)：このアプリの初期バージョンに貢献していただきました。
+- [@VenomKnightS](https://github.com/VenomKnightS)：キャラクターグループのアイデアを提案し、[eve-settings-manager-groups](https://github.com/VenomKnightS/eve-settings-manager-groups) で最初に実装していただきました。

@@ -121,3 +121,10 @@ EVE Online® 및 관련 이름, 로고, 자산은 CCP Games의 재산입니다.
 ## 라이선스
 
 MIT — 자세한 내용은 [LICENSE](../LICENSE)를 참조하세요.
+
+---
+
+## 감사의 말
+
+- [@Bombe](https://github.com/Bombe) — 이 앱의 초기 버전에 기여해 주셨습니다.
+- [@VenomKnightS](https://github.com/VenomKnightS) — 캐릭터 그룹 아이디어를 제안하고 [eve-settings-manager-groups](https://github.com/VenomKnightS/eve-settings-manager-groups)에서 처음 구현해 주셨습니다.

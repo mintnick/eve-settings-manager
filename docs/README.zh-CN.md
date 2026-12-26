@@ -121,3 +121,10 @@ EVE Online® 及其相关名称、标志和资产均为 CCP Games 的财产。
 ## 许可证
 
 MIT — 详见 [LICENSE](../LICENSE)。
+
+---
+
+## 特别感谢
+
+- [@Bombe](https://github.com/Bombe)：为本应用的最初版本贡献了代码。
+- [@VenomKnightS](https://github.com/VenomKnightS)：提出了角色分组的想法，并最先在 [eve-settings-manager-groups](https://github.com/VenomKnightS/eve-settings-manager-groups) 中实现。
