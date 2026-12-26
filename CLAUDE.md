@@ -15,6 +15,7 @@ pnpm dev          # Start dev server + Electron (hot reload)
 pnpm build        # Type-check, build renderer + electron, package with electron-builder
 pnpm test         # Run all automated tests (Vitest, IPC handlers, group store, locale completeness)
 pnpm reset-fixtures  # Reset test fixture files to a clean state
+pnpm smoke         # Start the packaged app with throwaway data and click through it (needs vite build + electron-builder --dir)
 ```
 
 ## Architecture
@@ -55,6 +56,8 @@ All packages are in `devDependencies`. There are no runtime `dependencies`.
 - `tsconfig.json` — covers `src/` (renderer); `tsconfig.node.json` covers Vite config and electron source.
 
 ## Key Technical Decisions
+
+**CI:** `.github/workflows/build.yml` runs on PRs, `main` and `v*` tags for macOS, Windows and Linux: tests, build, smoke test (screenshots are uploaded), then packaging. Only tags publish a release.
 
 **HTTP in main process:** All HTTP calls use `node:https` directly (see `electron/main/ipc/http.ts`). Avoids Chromium's network stack which can crash during GPU init on some machines.
 
