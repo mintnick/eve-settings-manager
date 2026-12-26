@@ -126,6 +126,6 @@ MIT — 詳見 [LICENSE](../LICENSE)。
 
 ## 特別感謝
 
-- <img src="avatars/Bombe.png" width="24" align="center" alt="" /> [@Bombe](https://github.com/Bombe)：為本應用程式的最初版本貢獻了程式碼。
-- <img src="avatars/luna-duclos.png" width="24" align="center" alt="" /> [@luna-duclos](https://github.com/luna-duclos)：新增了 Linux 版本的建置。
-- <img src="avatars/VenomKnightS.png" width="24" align="center" alt="" /> [@VenomKnightS](https://github.com/VenomKnightS)：提出了角色群組的想法，並最先在 [eve-settings-manager-groups](https://github.com/VenomKnightS/eve-settings-manager-groups) 中實現。
+- <img src="avatars/Bombe.png" width="24" align="absmiddle" alt="" /> [@Bombe](https://github.com/Bombe)：為本應用程式的最初版本貢獻了程式碼。
+- <img src="avatars/luna-duclos.png" width="24" align="absmiddle" alt="" /> [@luna-duclos](https://github.com/luna-duclos)：新增了 Linux 版本的建置。
+- <img src="avatars/VenomKnightS.png" width="24" align="absmiddle" alt="" /> [@VenomKnightS](https://github.com/VenomKnightS)：提出了角色群組的想法，並最先在 [eve-settings-manager-groups](https://github.com/VenomKnightS/eve-settings-manager-groups) 中實現。

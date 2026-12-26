@@ -126,6 +126,6 @@ MIT — см. [LICENSE](../LICENSE).
 
 ## Благодарности
 
-- <img src="avatars/Bombe.png" width="24" align="center" alt="" /> [@Bombe](https://github.com/Bombe) — за вклад в первую версию приложения.
-- <img src="avatars/luna-duclos.png" width="24" align="center" alt="" /> [@luna-duclos](https://github.com/luna-duclos) — за добавление сборки для Linux.
-- <img src="avatars/VenomKnightS.png" width="24" align="center" alt="" /> [@VenomKnightS](https://github.com/VenomKnightS) — за идею групп персонажей, впервые реализованную в [eve-settings-manager-groups](https://github.com/VenomKnightS/eve-settings-manager-groups).
+- <img src="avatars/Bombe.png" width="24" align="absmiddle" alt="" /> [@Bombe](https://github.com/Bombe) — за вклад в первую версию приложения.
+- <img src="avatars/luna-duclos.png" width="24" align="absmiddle" alt="" /> [@luna-duclos](https://github.com/luna-duclos) — за добавление сборки для Linux.
+- <img src="avatars/VenomKnightS.png" width="24" align="absmiddle" alt="" /> [@VenomKnightS](https://github.com/VenomKnightS) — за идею групп персонажей, впервые реализованную в [eve-settings-manager-groups](https://github.com/VenomKnightS/eve-settings-manager-groups).

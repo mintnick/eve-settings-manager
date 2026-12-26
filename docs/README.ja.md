@@ -126,6 +126,6 @@ MIT — 詳細は [LICENSE](../LICENSE) を参照してください。
 
 ## 謝辞
 
-- <img src="avatars/Bombe.png" width="24" align="center" alt="" /> [@Bombe](https://github.com/Bombe)：このアプリの初期バージョンに貢献していただきました。
-- <img src="avatars/luna-duclos.png" width="24" align="center" alt="" /> [@luna-duclos](https://github.com/luna-duclos)：Linux 版のビルドを追加していただきました。
-- <img src="avatars/VenomKnightS.png" width="24" align="center" alt="" /> [@VenomKnightS](https://github.com/VenomKnightS)：キャラクターグループのアイデアを提案し、[eve-settings-manager-groups](https://github.com/VenomKnightS/eve-settings-manager-groups) で最初に実装していただきました。
+- <img src="avatars/Bombe.png" width="24" align="absmiddle" alt="" /> [@Bombe](https://github.com/Bombe)：このアプリの初期バージョンに貢献していただきました。
+- <img src="avatars/luna-duclos.png" width="24" align="absmiddle" alt="" /> [@luna-duclos](https://github.com/luna-duclos)：Linux 版のビルドを追加していただきました。
+- <img src="avatars/VenomKnightS.png" width="24" align="absmiddle" alt="" /> [@VenomKnightS](https://github.com/VenomKnightS)：キャラクターグループのアイデアを提案し、[eve-settings-manager-groups](https://github.com/VenomKnightS/eve-settings-manager-groups) で最初に実装していただきました。

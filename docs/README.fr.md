@@ -126,6 +126,6 @@ MIT — voir [LICENSE](../LICENSE).
 
 ## Remerciements
 
-- <img src="avatars/Bombe.png" width="24" align="center" alt="" /> [@Bombe](https://github.com/Bombe) — pour ses contributions à la version d’origine de l’application.
-- <img src="avatars/luna-duclos.png" width="24" align="center" alt="" /> [@luna-duclos](https://github.com/luna-duclos) — pour l’ajout de la version Linux.
-- <img src="avatars/VenomKnightS.png" width="24" align="center" alt="" /> [@VenomKnightS](https://github.com/VenomKnightS) — pour l’idée des groupes de personnages, réalisée d’abord dans [eve-settings-manager-groups](https://github.com/VenomKnightS/eve-settings-manager-groups).
+- <img src="avatars/Bombe.png" width="24" align="absmiddle" alt="" /> [@Bombe](https://github.com/Bombe) — pour ses contributions à la version d’origine de l’application.
+- <img src="avatars/luna-duclos.png" width="24" align="absmiddle" alt="" /> [@luna-duclos](https://github.com/luna-duclos) — pour l’ajout de la version Linux.
+- <img src="avatars/VenomKnightS.png" width="24" align="absmiddle" alt="" /> [@VenomKnightS](https://github.com/VenomKnightS) — pour l’idée des groupes de personnages, réalisée d’abord dans [eve-settings-manager-groups](https://github.com/VenomKnightS/eve-settings-manager-groups).

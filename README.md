@@ -139,6 +139,6 @@ MIT — see [LICENSE](LICENSE)
 
 ## Special Thanks
 
-- <img src="docs/avatars/Bombe.png" width="24" align="center" alt="" /> [@Bombe](https://github.com/Bombe) — for contributions to the original version of this app.
-- <img src="docs/avatars/luna-duclos.png" width="24" align="center" alt="" /> [@luna-duclos](https://github.com/luna-duclos) — for adding the Linux build.
-- <img src="docs/avatars/VenomKnightS.png" width="24" align="center" alt="" /> [@VenomKnightS](https://github.com/VenomKnightS) — for the idea of character groups, first built in [eve-settings-manager-groups](https://github.com/VenomKnightS/eve-settings-manager-groups).
+- <img src="docs/avatars/Bombe.png" width="24" align="absmiddle" alt="" /> [@Bombe](https://github.com/Bombe) — for contributions to the original version of this app.
+- <img src="docs/avatars/luna-duclos.png" width="24" align="absmiddle" alt="" /> [@luna-duclos](https://github.com/luna-duclos) — for adding the Linux build.
+- <img src="docs/avatars/VenomKnightS.png" width="24" align="absmiddle" alt="" /> [@VenomKnightS](https://github.com/VenomKnightS) — for the idea of character groups, first built in [eve-settings-manager-groups](https://github.com/VenomKnightS/eve-settings-manager-groups).
