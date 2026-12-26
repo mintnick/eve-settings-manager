@@ -132,6 +132,10 @@ MIT — voir [LICENSE](../LICENSE).
     <td>pour ses contributions à la version d’origine de l’application.</td>
   </tr>
   <tr>
+    <td align="center"><a href="https://github.com/luna-duclos"><img src="https://github.com/luna-duclos.png?size=160" width="80" alt="luna-duclos" /><br /><b>@luna-duclos</b></a></td>
+    <td>pour l’ajout de la version Linux.</td>
+  </tr>
+  <tr>
     <td align="center"><a href="https://github.com/VenomKnightS"><img src="https://github.com/VenomKnightS.png?size=160" width="80" alt="VenomKnightS" /><br /><b>@VenomKnightS</b></a></td>
     <td>pour l’idée des groupes de personnages, réalisée d’abord dans <a href="https://github.com/VenomKnightS/eve-settings-manager-groups">eve-settings-manager-groups</a>.</td>
   </tr>

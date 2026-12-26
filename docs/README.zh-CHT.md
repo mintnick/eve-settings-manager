@@ -132,6 +132,10 @@ MIT — 詳見 [LICENSE](../LICENSE)。
     <td>為本應用程式的最初版本貢獻了程式碼。</td>
   </tr>
   <tr>
+    <td align="center"><a href="https://github.com/luna-duclos"><img src="https://github.com/luna-duclos.png?size=160" width="80" alt="luna-duclos" /><br /><b>@luna-duclos</b></a></td>
+    <td>新增了 Linux 版本的建置。</td>
+  </tr>
+  <tr>
     <td align="center"><a href="https://github.com/VenomKnightS"><img src="https://github.com/VenomKnightS.png?size=160" width="80" alt="VenomKnightS" /><br /><b>@VenomKnightS</b></a></td>
     <td>提出了角色群組的想法，並最先在 <a href="https://github.com/VenomKnightS/eve-settings-manager-groups">eve-settings-manager-groups</a> 中實現。</td>
   </tr>
