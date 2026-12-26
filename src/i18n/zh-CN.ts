@@ -100,7 +100,6 @@ export default {
     newName: '配置文件夹名称',
     namePlaceholder: '输入名称…',
     duplicateOf: '{name} 的副本',
-    tag: '配置文件：{name}',
     nameEmpty: '名称不能为空',
     nameDuplicate: '已存在同名配置文件夹',
     onlyOne: '无法删除唯一的配置文件夹',
@@ -110,7 +109,6 @@ export default {
     all: '全部',
     barLabel: '配置文件和分组',
     collapse: '收起配置文件和分组',
-    tag: '分组：{name}',
     create: '新建分组',
     name: '分组名称',
     rename: '重命名分组',
@@ -131,5 +129,7 @@ export default {
     selected: '已选 {n} 个',
     syncTip: '同步到分组「{name}」的其他成员',
     deletedWithProfile: '其中的分组也会一并删除。',
+    color: '分组颜色',
+    restored: '分组「{name}」也会一并恢复。',
   },
 }

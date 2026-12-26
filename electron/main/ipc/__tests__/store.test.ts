@@ -36,7 +36,7 @@ import {
   getTheme, setTheme,
   getCachedCharNames, setCachedCharNames,
   getTopBar, setTopBar,
-  getGroups, setGroups, moveGroups, copyGroups,
+  getGroups, setGroups, moveGroups, copyGroups, restoreGroup,
 } from '../store.js'
 
 // ── Descriptions ──────────────────────────────────────────────────────────────
@@ -209,5 +209,20 @@ describe('groups', () => {
     copyGroups('/eve/settings_Src', '/eve/settings_Copy')
     expect(getGroups('/eve/settings_Src')).toEqual([mining])
     expect(getGroups('/eve/settings_Copy')).toEqual([mining])
+  })
+
+  it('restoreGroup recreates a disbanded group', () => {
+    setGroups('/eve/settings_R1', [])
+    restoreGroup('/eve/settings_R1', mining)
+    expect(getGroups('/eve/settings_R1')).toEqual([mining])
+  })
+
+  it('restoreGroup adds missing members to a group that still exists', () => {
+    const renamed = { id: 'g1', name: 'Ice', members: ['core_char_9.dat', 'core_char_1.dat'] }
+    setGroups('/eve/settings_R2', [renamed])
+    restoreGroup('/eve/settings_R2', mining)
+    expect(getGroups('/eve/settings_R2')).toEqual([
+      { ...renamed, members: ['core_char_9.dat', 'core_char_1.dat', 'core_user_2.dat'] },
+    ])
   })
 })

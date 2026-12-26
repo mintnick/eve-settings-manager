@@ -7,8 +7,9 @@ import { useSettingsStore } from './stores/useSettingsStore'
 import { useBackupStore } from './stores/useBackupStore'
 import { useGroupStore } from './stores/useGroupStore'
 import GroupBadges from './components/GroupBadges.vue'
+import GroupColorPicker from './components/GroupColorPicker.vue'
 import GroupDialog from './components/GroupDialog.vue'
-import type { CharFile, SettingsFile, Backup } from './types'
+import type { CharFile, SettingsFile, Backup, Group } from './types'
 import {
   FolderOpened,
   Files,
@@ -98,14 +99,9 @@ function confirmDisbandGroup() {
 }
 
 // ── Collapsible Profiles/Groups bar ────────────────────────────────────────────
-// Until the user picks a state, collapse it for the common "one profile, no groups" case.
 const topBarChoice = ref('')
 const topBarReady = ref(false)
-const topBarExpanded = computed(() => {
-  if (!profileStore.profiles.length) return true
-  if (topBarChoice.value) return topBarChoice.value === 'expanded'
-  return profileStore.profiles.length > 1 || groupStore.groups.length > 0
-})
+const topBarExpanded = computed(() => topBarChoice.value !== 'collapsed' || !profileStore.profiles.length)
 
 async function setTopBarExpanded(expanded: boolean) {
   topBarChoice.value = expanded ? 'expanded' : 'collapsed'
@@ -136,11 +132,11 @@ function formatDateOnly(ms: number) {
 
 const backupDialog = ref(false)
 const backupName = ref('')
-const backupFilenames = ref<string[] | null>(null) // null = whole profile
+const backupGroup = ref<Group | null>(null) // null = whole profile
 
 function openBackupDialog() {
   backupName.value = profileStore.activeProfile?.name ?? 'backup'
-  backupFilenames.value = null
+  backupGroup.value = null
   backupDialog.value = true
 }
 
@@ -149,7 +145,7 @@ function openGroupBackupDialog() {
   if (!group) return
   // The name becomes a folder name, so replace characters that aren't allowed in one
   backupName.value = `${group.name.replace(/[\\/:*?"<>|]/g, '_')} ${formatDateOnly(Date.now())}`
-  backupFilenames.value = [...visibleCharFiles.value, ...visibleUserFiles.value].map(f => f.filename)
+  backupGroup.value = group
   backupDialog.value = true
 }
 
@@ -165,14 +161,15 @@ function revealBackup(path: string) {
 async function confirmBackup() {
   const name = backupName.value.trim()
   if (!name) return
-  const filenames = backupFilenames.value ? [...backupFilenames.value] : undefined
+  // Plain copy: reactive proxies can't be sent over IPC
+  const group: Group | undefined = backupGroup.value ? JSON.parse(JSON.stringify(backupGroup.value)) : undefined
   const exists = backupStore.backups.some(b => b.name === name && b.type === 'folder')
   if (exists) {
     ;(document.activeElement as HTMLElement)?.blur()
     backupDialog.value = false
     openWarnDialog(
       t('warn.backupExistsDetail', { name }),
-      async () => { await backupStore.createBackup(name, filenames) },
+      async () => { await backupStore.createBackup(name, group) },
       t('warn.backupExistsTitle'),
       false,
       'confirm',
@@ -181,7 +178,7 @@ async function confirmBackup() {
   }
   ;(document.activeElement as HTMLElement)?.blur()
   backupDialog.value = false
-  await backupStore.createBackup(name, filenames)
+  await backupStore.createBackup(name, group)
 }
 
 async function createFileBackupDirect(file: SettingsFile) {
@@ -305,7 +302,8 @@ function putBackFile(backup: Backup) {
 
 function putBackFolder(backup: Backup) {
   openWarnDialog(
-    putBackDetail(t('warn.backupFolderDetail', { name: backup.name })),
+    putBackDetail(t('warn.backupFolderDetail', { name: backup.name }))
+      + (backup.groupName ? `\n${t('group.restored', { name: backup.groupName })}` : ''),
     () => backupStore.restoreBackup(backup),
     undefined,
     false,
@@ -625,6 +623,7 @@ async function setLanguage(lang: string) {
         >
           <span class="top-bar-slim-profile">{{ profileStore.activeProfile?.name }}</span>
           <el-icon><ArrowRight /></el-icon>
+          <span v-if="groupStore.activeGroup" class="group-dot" :style="{ background: groupStore.activeGroup.color }" />
           <span class="top-bar-slim-group">{{ groupStore.activeGroup?.name ?? t('group.all') }}</span>
           <span class="top-bar-slim-hint">{{ t('group.barLabel') }} <el-icon><ArrowDown /></el-icon></span>
         </button>
@@ -669,7 +668,9 @@ async function setLanguage(lang: string) {
               @tab-click="(tab: any) => groupStore.selectGroup(tab.paneName === ALL_TAB ? null : tab.paneName)"
             >
               <el-tab-pane :label="t('group.all')" :name="ALL_TAB" />
-              <el-tab-pane v-for="g in groupStore.groups" :key="g.id" :label="g.name" :name="g.id" />
+              <el-tab-pane v-for="g in groupStore.groups" :key="g.id" :name="g.id">
+                <template #label><span class="group-dot" :style="{ background: g.color }" />{{ g.name }}</template>
+              </el-tab-pane>
             </el-tabs>
             <el-tooltip :content="t('group.create')" :hide-after="0" placement="top">
               <button class="profile-tab-btn group-add-btn" :aria-label="t('group.create')" @click="groupDialog?.open('create')">
@@ -677,22 +678,23 @@ async function setLanguage(lang: string) {
               </button>
             </el-tooltip>
           </div>
-        </template>
 
-        <!-- Actions for whatever is selected above: one group, or the profile itself -->
-        <div v-if="groupStore.activeGroup" class="scope-actions">
-          <span class="scope-tag scope-tag-group">{{ t('group.tag', { name: groupStore.activeGroup.name }) }}</span>
-          <el-button text @click="groupDialog?.open('add')"><el-icon class="mr-1"><User /></el-icon>{{ t('group.addMembers') }}</el-button>
-          <el-button text :disabled="!visibleCharFiles.length && !visibleUserFiles.length" @click="openGroupBackupDialog()"><el-icon class="mr-1"><CopyDocument /></el-icon>{{ t('group.backup') }}</el-button>
-          <el-button text @click="groupDialog?.open('rename')"><el-icon class="mr-1"><EditPen /></el-icon>{{ t('group.rename') }}</el-button>
-          <el-button text @click="confirmDisbandGroup()"><el-icon class="mr-1"><Close /></el-icon>{{ t('group.disband') }}</el-button>
-        </div>
-        <div v-else-if="topBarReady && topBarExpanded && profileStore.activeProfile" class="scope-actions">
-          <span class="scope-tag">{{ t('profile.tag', { name: profileStore.activeProfile.name }) }}</span>
-          <el-button text @click="openProfileDialog('rename')"><el-icon class="mr-1"><EditPen /></el-icon>{{ t('profile.rename') }}</el-button>
-          <el-button text @click="openProfileDialog('duplicate')"><el-icon class="mr-1"><DocumentCopy /></el-icon>{{ t('profile.duplicate') }}</el-button>
-          <el-button text type="danger" @click="confirmDeleteProfile()"><el-icon class="mr-1"><Delete /></el-icon>{{ t('profile.delete') }}</el-button>
-        </div>
+          <!-- Actions for whatever is selected above: one group, or the profile itself -->
+          <div v-if="groupStore.activeGroup" class="scope-actions group-actions">
+            <GroupColorPicker :color="groupStore.activeGroup.color ?? ''" @select="groupStore.setColor(groupStore.activeGroup.id, $event)" />
+            <el-button @click="groupDialog?.open('add')"><el-icon class="mr-1"><User /></el-icon>{{ t('group.addMembers') }}</el-button>
+            <el-button :disabled="!visibleCharFiles.length && !visibleUserFiles.length" @click="openGroupBackupDialog()"><el-icon class="mr-1"><CopyDocument /></el-icon>{{ t('group.backup') }}</el-button>
+            <el-button @click="groupDialog?.open('rename')"><el-icon class="mr-1"><EditPen /></el-icon>{{ t('group.rename') }}</el-button>
+            <el-button class="scope-neutral" @click="confirmDisbandGroup()"><el-icon class="mr-1"><Close /></el-icon>{{ t('group.disband') }}</el-button>
+          </div>
+          <div v-else-if="profileStore.activeProfile" class="scope-actions">
+            <el-button @click="openBackupDialog()"><el-icon class="mr-1"><CopyDocument /></el-icon>{{ t('actions.backup') }}</el-button>
+            <el-button @click="openServerFolder()"><el-icon class="mr-1"><FolderOpened /></el-icon>{{ t('actions.openFolder') }}</el-button>
+            <el-button @click="openProfileDialog('rename')"><el-icon class="mr-1"><EditPen /></el-icon>{{ t('profile.rename') }}</el-button>
+            <el-button @click="openProfileDialog('duplicate')"><el-icon class="mr-1"><DocumentCopy /></el-icon>{{ t('profile.duplicate') }}</el-button>
+            <el-button class="scope-danger" @click="confirmDeleteProfile()"><el-icon class="mr-1"><Delete /></el-icon>{{ t('profile.delete') }}</el-button>
+          </div>
+        </template>
 
         <!-- Loading -->
         <div v-if="settingsStore.loading" class="empty-state flex-1">
@@ -807,14 +809,6 @@ async function setLanguage(lang: string) {
 
         <!-- Action bar -->
         <div class="action-bar">
-          <el-button :disabled="!profileStore.activeProfile" @click="openBackupDialog()">
-            <el-icon class="mr-1"><CopyDocument /></el-icon>
-            {{ t('actions.backup') }}
-          </el-button>
-          <el-button :disabled="!serverStore.activeServer" @click="openServerFolder()">
-            <el-icon class="mr-1"><FolderOpened /></el-icon>
-            {{ t('actions.openFolder') }}
-          </el-button>
           <div class="action-bar-right">
             <el-tooltip :content="isDark ? t('actions.lightMode') : t('actions.darkMode')" :hide-after="0" placement="top">
               <el-icon class="theme-toggle-btn" @click="toggleTheme()">
@@ -1143,14 +1137,24 @@ html, body, #app {
   color: var(--el-text-color-secondary);
 }
 .profile-tab-btn:hover { color: var(--el-text-color-primary); background: var(--el-fill-color-light); }
-.profile-add-btn { color: var(--el-color-primary); }
+.profile-add-btn { color: var(--profile-color); }
 .group-add-btn { color: var(--group-color); }
 .top-bar-fold { margin-left: auto; }
 
-/* Groups use violet so they can't be mistaken for profiles (primary blue) */
-:root { --group-color: #a78bfa; --group-color-bg: rgba(167, 139, 250, 0.16); }
-html:not(.dark) { --group-color: #6d28d9; --group-color-bg: rgba(109, 40, 217, 0.12); }
-.group-tabs-row .profile-tabs { --el-color-primary: var(--group-color); }
+/* EVE's own tag colors: alliance blue for profiles, corporation green for groups.
+   The -fill values are the exact in-game ones; on dark they are too dim for text. */
+:root {
+  --profile-fill: #042274;
+  --group-fill: #147614;
+  --danger-fill: #940604;
+  --profile-color: #7596f0;
+  --group-color: #4fbf4f;
+}
+html:not(.dark) { --profile-color: var(--profile-fill); --group-color: var(--group-fill); }
+.profile-tabs-row .profile-tabs { --el-color-primary: var(--profile-color); }
+.group-dot { display: inline-block; flex-shrink: 0; width: 9px; height: 9px; margin-right: 6px; border-radius: 50%; }
+.top-bar-slim .group-dot { margin-right: 0; }
+.profile-tabs-row.group-tabs-row .profile-tabs { --el-color-primary: var(--group-color); }
 
 .top-bar-slim {
   flex-shrink: 0;
@@ -1169,7 +1173,7 @@ html:not(.dark) { --group-color: #6d28d9; --group-color-bg: rgba(109, 40, 217, 0
   cursor: pointer;
 }
 .top-bar-slim:hover { background: var(--el-fill-color-light); }
-.top-bar-slim-profile { color: var(--el-color-primary); }
+.top-bar-slim-profile { color: var(--profile-color); }
 .top-bar-slim-group { color: var(--group-color); }
 .top-bar-slim-hint { margin-left: auto; display: flex; align-items: center; gap: 4px; }
 
@@ -1178,24 +1182,26 @@ html:not(.dark) { --group-color: #6d28d9; --group-color-bg: rgba(109, 40, 217, 0
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 2px;
-  padding: 4px 12px;
+  gap: 8px;
+  padding: 8px 12px;
   border-bottom: 1px solid var(--el-border-color);
 }
-.scope-actions .el-button { margin-left: 0; padding: 6px 9px; height: 28px; font-size: 14px; }
-.scope-tag {
-  max-width: 200px;
-  margin-right: 6px;
-  padding: 2px 8px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  border-radius: 4px;
+.group-actions { --scope-fill: var(--group-fill); }
+.scope-actions .el-button {
+  --fill: var(--scope-fill, var(--profile-fill));
+  height: 30px;
+  margin-left: 0;
+  padding: 0 12px;
   font-size: 13px;
-  color: var(--el-color-primary);
-  background: var(--el-color-primary-light-9);
+  color: #fff;
+  background: var(--fill);
+  border-color: color-mix(in srgb, var(--fill) 75%, #fff);
 }
-.scope-tag-group { color: var(--group-color); background: var(--group-color-bg); }
+.scope-actions .el-button:hover { background: color-mix(in srgb, var(--fill) 80%, #fff); }
+.scope-actions .el-button:active { background: var(--fill); }
+.scope-actions .el-button.is-disabled { opacity: 0.45; background: var(--fill); }
+.scope-actions .scope-danger { --fill: var(--danger-fill); }
+.scope-actions .scope-neutral { --fill: #55585e; }
 .profile-name-error { font-size: 12px; color: var(--el-color-danger); margin-top: 6px; }
 
 /* Tables */
@@ -1230,21 +1236,15 @@ html:not(.dark) { --group-color: #6d28d9; --group-color-bg: rgba(109, 40, 217, 0
 .action-bar {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 6px;
-  padding: 6px 12px;
+  justify-content: flex-end;
+  box-sizing: border-box;
+  min-height: 45px;
+  padding: 6px 14px;
   border-top: 1px solid var(--el-border-color);
   background: var(--el-bg-color-page);
   flex-shrink: 0;
-  position: relative;
-}
-.action-bar .el-button {
-  min-width: 150px;
-  white-space: nowrap;
 }
 .action-bar-right {
-  position: absolute;
-  right: 14px;
   display: flex;
   align-items: center;
   gap: 10px;

@@ -99,7 +99,6 @@ export default {
     newName: 'Profile name',
     namePlaceholder: 'Enter name…',
     duplicateOf: 'Copy of {name}',
-    tag: 'Profile: {name}',
     nameEmpty: 'Name cannot be empty',
     nameDuplicate: 'A profile with this name already exists',
     onlyOne: 'Cannot delete the only profile',
@@ -109,7 +108,6 @@ export default {
     all: 'All',
     barLabel: 'Profiles & Groups',
     collapse: 'Collapse Profiles & Groups',
-    tag: 'Group: {name}',
     create: 'New Group',
     name: 'Group name',
     rename: 'Rename Group',
@@ -130,5 +128,7 @@ export default {
     selected: '{n} selected',
     syncTip: 'Sync to others in group "{name}"',
     deletedWithProfile: 'Its groups will be removed too.',
+    color: 'Group color',
+    restored: 'The group "{name}" will be restored too.',
   },
 }

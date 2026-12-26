@@ -68,7 +68,7 @@ All packages are in `devDependencies`. There are no runtime `dependencies`.
 
 **Default server selection:** App defaults to TQ-like servers (name contains "tranquil"). Last-selected server saved via `store:set-last-server`.
 
-**Groups:** Named sets of characters/accounts *inside one profile*, stored in electron-store as `groups` (keyed by profile path; members are filenames, and a file may be in several groups). The `profile:*` IPC handlers move/copy/delete groups along with the profile. What the tables show is also the scope of a sync: "All" = whole profile, a group = its members. A group backup is a normal folder backup limited to the members' files.
+**Groups:** Named sets of characters/accounts *inside one profile*, stored in electron-store as `groups` (keyed by profile path; members are filenames, and a file may be in several groups). The `profile:*` IPC handlers move/copy/delete groups along with the profile. What the tables show is also the scope of a sync: "All" = whole profile, a group = its members. A group backup is a normal folder backup limited to the members' files, plus a `group.json` so restoring also brings the group back. Preset colors live in `src/groupColors.ts`.
 
 **Font size:** Overridden via JS after mount (`document.documentElement.style.setProperty`) because Element Plus CSS loads after `style.css` and would override `:root` declarations.
 

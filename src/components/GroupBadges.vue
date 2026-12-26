@@ -13,7 +13,7 @@ const allNames = computed(() => props.groups.map(g => g.name).join(', '))
 
 <template>
   <span v-if="groups.length" class="group-badges" :title="allNames">
-    <span v-for="g in visible" :key="g.id" class="group-badge">{{ g.name }}</span>
+    <span v-for="g in visible" :key="g.id" class="group-badge" :style="{ '--badge-color': g.color }">{{ g.name }}</span>
     <span v-if="hiddenCount > 0" class="group-badge group-badge-more">+{{ hiddenCount }}</span>
   </span>
 </template>
@@ -30,8 +30,8 @@ const allNames = computed(() => props.groups.map(g => g.name).join(', '))
   border-radius: 4px;
   font-size: 11px;
   line-height: 16px;
-  color: var(--group-color);
-  background: var(--group-color-bg);
+  color: color-mix(in srgb, var(--badge-color) 70%, var(--el-text-color-primary));
+  background: color-mix(in srgb, var(--badge-color) 22%, transparent);
 }
-.group-badge-more { flex-shrink: 0; }
+.group-badge-more { --badge-color: var(--el-text-color-secondary); flex-shrink: 0; }
 </style>

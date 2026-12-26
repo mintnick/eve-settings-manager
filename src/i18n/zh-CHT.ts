@@ -100,7 +100,6 @@ export default {
     newName: '設定資料夾名稱',
     namePlaceholder: '輸入名稱…',
     duplicateOf: '{name} 的副本',
-    tag: '設定檔：{name}',
     nameEmpty: '名稱不能為空',
     nameDuplicate: '已存在相同名稱的設定資料夾',
     onlyOne: '無法刪除唯一的設定資料夾',
@@ -110,7 +109,6 @@ export default {
     all: '全部',
     barLabel: '設定檔與群組',
     collapse: '收合設定檔與群組',
-    tag: '群組：{name}',
     create: '新增群組',
     name: '群組名稱',
     rename: '重新命名群組',
@@ -131,5 +129,7 @@ export default {
     selected: '已選 {n} 個',
     syncTip: '同步至群組「{name}」的其他成員',
     deletedWithProfile: '其中的群組也會一併刪除。',
+    color: '群組顏色',
+    restored: '群組「{name}」也會一併還原。',
   },
 }

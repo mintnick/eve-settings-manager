@@ -100,7 +100,6 @@ export default {
     newName: 'プロファイル名',
     namePlaceholder: '名前を入力…',
     duplicateOf: '{name} のコピー',
-    tag: 'プロファイル：{name}',
     nameEmpty: '名前を入力してください',
     nameDuplicate: '同じ名前のプロファイルが既に存在します',
     onlyOne: '唯一のプロファイルは削除できません',
@@ -110,7 +109,6 @@ export default {
     all: 'すべて',
     barLabel: 'プロファイルとグループ',
     collapse: 'プロファイルとグループを折りたたむ',
-    tag: 'グループ：{name}',
     create: '新しいグループ',
     name: 'グループ名',
     rename: 'グループ名を変更',
@@ -131,5 +129,7 @@ export default {
     selected: '{n} 件を選択中',
     syncTip: 'グループ「{name}」の他のメンバーに同期',
     deletedWithProfile: 'このプロファイルのグループも削除されます。',
+    color: 'グループの色',
+    restored: 'グループ「{name}」も復元されます。',
   },
 }

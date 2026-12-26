@@ -88,4 +88,21 @@ describe('useGroupStore', () => {
     expect(store.nameTaken(' mining ')).toBe(true)
     expect(store.nameTaken('mining', store.activeGroupId!)).toBe(false)
   })
+
+  it('gives each new group an unused color, and saves a picked one', async () => {
+    const store = useGroupStore()
+    await store.loadGroups()
+    for (const name of ['A', 'B', 'C']) await store.createGroup(name, [])
+    expect(new Set(store.groups.map(g => g.color)).size).toBe(3)
+    await store.setColor(store.activeGroupId!, '#8c8a8c')
+    expect(saved[A.path][2].color).toBe('#8c8a8c')
+  })
+
+  it('assigns distinct colors to groups saved without one', async () => {
+    saved[A.path] = [{ id: '1', name: 'X', members: [] }, { id: '2', name: 'Y', members: [] }]
+    const store = useGroupStore()
+    await store.loadGroups()
+    expect(store.groups[0].color).toBeTruthy()
+    expect(store.groups[1].color).not.toBe(store.groups[0].color)
+  })
 })

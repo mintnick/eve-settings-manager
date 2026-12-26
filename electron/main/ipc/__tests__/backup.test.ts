@@ -84,28 +84,42 @@ describe('createBackup', () => {
   })
 })
 
-describe('createBackup with filenames (group backup)', () => {
+describe('createBackup with a group', () => {
+  const group = (...members: string[]) => ({ id: 'g1', name: 'Mining', color: '#3fae3f', members })
+
   it('copies only the listed files', async () => {
-    const backup = await createBackup(TEMP_PROFILE, 'Group', ['core_char_111.dat', 'core_user_333.dat'])
+    const backup = await createBackup(TEMP_PROFILE, 'Group', group('core_char_111.dat', 'core_user_333.dat'))
     expect(backup.fileCount).toBe(2)
     expect(await exists(join(backup.path, 'core_char_111.dat'))).toBe(true)
     expect(await exists(join(backup.path, 'core_char_222.dat'))).toBe(false)
   })
 
   it('drops files of former members when overwriting a backup', async () => {
-    await createBackup(TEMP_PROFILE, 'Group', ['core_char_111.dat', 'core_char_222.dat'])
-    const backup = await createBackup(TEMP_PROFILE, 'Group', ['core_char_111.dat'])
+    await createBackup(TEMP_PROFILE, 'Group', group('core_char_111.dat', 'core_char_222.dat'))
+    const backup = await createBackup(TEMP_PROFILE, 'Group', group('core_char_111.dat'))
     expect(await exists(join(backup.path, 'core_char_111.dat'))).toBe(true)
     expect(await exists(join(backup.path, 'core_char_222.dat'))).toBe(false)
   })
 
   it('restoring leaves characters outside the group untouched', async () => {
-    const backup = await createBackup(TEMP_PROFILE, 'Group', ['core_char_111.dat'])
+    const backup = await createBackup(TEMP_PROFILE, 'Group', group('core_char_111.dat'))
     await writeFile(join(TEMP_PROFILE, 'core_char_111.dat'), datContent('NEW_111'))
     await writeFile(join(TEMP_PROFILE, 'core_char_222.dat'), datContent('NEW_222'))
     await restoreBackup(TEMP_PROFILE, backup.path)
     expect(await readFile(join(TEMP_PROFILE, 'core_char_111.dat'))).toEqual(datContent('char_111'))
     expect(await readFile(join(TEMP_PROFILE, 'core_char_222.dat'))).toEqual(datContent('NEW_222'))
+  })
+
+  it('returns the group on restore, without members whose file was missing', async () => {
+    const backup = await createBackup(TEMP_PROFILE, 'Group', group('core_char_111.dat', 'core_char_gone.dat'))
+    expect(await restoreBackup(TEMP_PROFILE, backup.path)).toEqual(group('core_char_111.dat'))
+    expect((await listBackups()).find(b => b.name === 'Group')?.groupName).toBe('Mining')
+  })
+
+  it('forgets the group when a profile backup overwrites it', async () => {
+    await createBackup(TEMP_PROFILE, 'Group', group('core_char_111.dat'))
+    const backup = await createBackup(TEMP_PROFILE, 'Group')
+    expect(await restoreBackup(TEMP_PROFILE, backup.path)).toBeNull()
   })
 })
 

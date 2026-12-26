@@ -149,3 +149,16 @@ export function moveGroups(fromPath: string, toPath: string): void {
 export function copyGroups(fromPath: string, toPath: string): void {
   setGroups(toPath, getGroups(fromPath))
 }
+
+/**
+ * Brings a backed-up group back. If the profile still has it (same id or name),
+ * its missing members are added back; the current name, color and members are kept.
+ */
+export function restoreGroup(profilePath: string, group: Group): void {
+  const groups = getGroups(profilePath)
+  const existing = groups.find(g => g.id === group.id)
+    ?? groups.find(g => g.name.toLowerCase() === group.name.toLowerCase())
+  setGroups(profilePath, existing
+    ? groups.map(g => g === existing ? { ...g, members: [...new Set([...g.members, ...group.members])] } : g)
+    : [...groups, group])
+}

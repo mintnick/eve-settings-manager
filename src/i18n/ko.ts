@@ -100,7 +100,6 @@ export default {
     newName: '프로필 이름',
     namePlaceholder: '이름 입력…',
     duplicateOf: '{name} 복사본',
-    tag: '프로필: {name}',
     nameEmpty: '이름을 입력하세요',
     nameDuplicate: '같은 이름의 프로필이 이미 존재합니다',
     onlyOne: '유일한 프로필은 삭제할 수 없습니다',
@@ -110,7 +109,6 @@ export default {
     all: '전체',
     barLabel: '프로필 및 그룹',
     collapse: '프로필 및 그룹 접기',
-    tag: '그룹: {name}',
     create: '새 그룹',
     name: '그룹 이름',
     rename: '그룹 이름 변경',
@@ -131,5 +129,7 @@ export default {
     selected: '{n}개 선택됨',
     syncTip: '"{name}" 그룹의 다른 멤버에 동기화',
     deletedWithProfile: '이 프로필의 그룹도 함께 삭제됩니다.',
+    color: '그룹 색상',
+    restored: '"{name}" 그룹도 함께 복원됩니다.',
   },
 }

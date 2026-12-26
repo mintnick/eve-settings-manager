@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import type { Group } from '../types'
+import { nextGroupColor } from '../groupColors'
 import { useProfileStore } from './useProfileStore'
 
 export const useGroupStore = defineStore('group', () => {
@@ -21,7 +22,9 @@ export const useGroupStore = defineStore('group', () => {
     if (!path) return
     const loaded: Group[] = await window.ipcRenderer.invoke('store:get-groups', path)
     // Ignore the result if another profile was selected meanwhile
-    if (loadedPath.value === path) groups.value = loaded
+    if (loadedPath.value !== path) return
+    for (const g of loaded) g.color ??= nextGroupColor(loaded.flatMap(x => x.color ?? []))
+    groups.value = loaded
   }
 
   async function save() {
@@ -45,7 +48,8 @@ export const useGroupStore = defineStore('group', () => {
 
   async function createGroup(name: string, members: string[]) {
     const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 8)
-    groups.value.push({ id, name, members: [...members] })
+    const color = nextGroupColor(groups.value.flatMap(g => g.color ?? []))
+    groups.value.push({ id, name, color, members: [...members] })
     activeGroupId.value = id
     await save()
   }
@@ -54,6 +58,13 @@ export const useGroupStore = defineStore('group', () => {
     const group = groups.value.find(g => g.id === id)
     if (!group) return
     group.name = name
+    await save()
+  }
+
+  async function setColor(id: string, color: string) {
+    const group = groups.value.find(g => g.id === id)
+    if (!group) return
+    group.color = color
     await save()
   }
 
@@ -81,6 +92,6 @@ export const useGroupStore = defineStore('group', () => {
   return {
     groups, activeGroupId, activeGroup,
     loadGroups, selectGroup, groupsOf, nameTaken,
-    createGroup, renameGroup, disbandGroup, addMembers, removeMember,
+    createGroup, renameGroup, setColor, disbandGroup, addMembers, removeMember,
   }
 })

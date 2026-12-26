@@ -99,7 +99,6 @@ export default {
     newName: 'Nome do perfil',
     namePlaceholder: 'Digite um nome…',
     duplicateOf: 'Cópia de {name}',
-    tag: 'Perfil: {name}',
     nameEmpty: 'O nome não pode ser vazio',
     nameDuplicate: 'Já existe um perfil com este nome',
     onlyOne: 'Não é possível excluir o único perfil',
@@ -109,7 +108,6 @@ export default {
     all: 'Todos',
     barLabel: 'Perfis e grupos',
     collapse: 'Recolher perfis e grupos',
-    tag: 'Grupo: {name}',
     create: 'Novo grupo',
     name: 'Nome do grupo',
     rename: 'Renomear grupo',
@@ -130,5 +128,7 @@ export default {
     selected: '{n} selecionado(s)',
     syncTip: 'Sincronizar com os outros do grupo "{name}"',
     deletedWithProfile: 'Os grupos deste perfil também serão excluídos.',
+    color: 'Cor do grupo',
+    restored: 'O grupo "{name}" também será restaurado.',
   },
 }
