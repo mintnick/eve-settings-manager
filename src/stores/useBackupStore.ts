@@ -1,8 +1,9 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
-import type { Backup } from '../types'
+import type { Backup, Group } from '../types'
 import { useProfileStore } from './useProfileStore'
 import { useSettingsStore } from './useSettingsStore'
+import { useGroupStore } from './useGroupStore'
 
 export const useBackupStore = defineStore('backup', () => {
   const backups = ref<Backup[]>([])
@@ -17,10 +18,12 @@ export const useBackupStore = defineStore('backup', () => {
     }
   }
 
-  async function createBackup(name: string) {
+  async function createBackup(name: string, group?: Group) {
     const profileStore = useProfileStore()
     if (!profileStore.activeProfile) return
-    await window.ipcRenderer.invoke('backup:create', profileStore.activeProfile.path, name)
+    // Reactive proxies can't be sent over IPC — send a plain copy
+    const plainGroup = group && JSON.parse(JSON.stringify(group))
+    await window.ipcRenderer.invoke('backup:create', profileStore.activeProfile.path, name, plainGroup)
     await loadBackups()
   }
 
@@ -36,7 +39,7 @@ export const useBackupStore = defineStore('backup', () => {
     if (!profileStore.activeProfile) return
     await window.ipcRenderer.invoke('backup:restore', profileStore.activeProfile.path, backup.path)
     await loadBackups()
-    await useSettingsStore().loadSettings()
+    await Promise.all([useSettingsStore().loadSettings(), useGroupStore().loadGroups()])
   }
 
   async function restoreFileBackup(backup: Backup) {

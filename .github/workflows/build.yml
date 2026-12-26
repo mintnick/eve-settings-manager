@@ -1,11 +1,17 @@
 name: Build
 
 on:
+  pull_request:
   push:
     branches:
-      - electron-vue-refactor
+      - main
     tags:
       - 'v*'
+  workflow_dispatch:
+
+defaults:
+  run:
+    shell: bash # stops at the first failing command, which Windows' default shell doesn't
 
 jobs:
   build:
@@ -37,13 +43,34 @@ jobs:
       - name: Install dependencies
         run: pnpm install
 
-      - name: Build
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Test
         run: |
           pnpm vue-tsc --noEmit
+          pnpm reset-fixtures
+          pnpm test
+
+      - name: Build app
+        run: |
           pnpm vite build
-          pnpm electron-builder --publish ${{ startsWith(github.ref, 'refs/tags/') && 'always' || 'never' }}
+          pnpm electron-builder --publish never
+
+      # Runs the file users download, before anything is published
+      - name: Smoke test
+        run: ${{ runner.os == 'Linux' && 'xvfb-run -a' || '' }} pnpm smoke
+
+      - name: Upload screenshots
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: Screenshots-${{ runner.os }}
+          path: smoke-screenshots
+          if-no-files-found: ignore
+
+      - name: Publish
+        if: ${{ startsWith(github.ref, 'refs/tags/') }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: pnpm electron-builder --publish always
 
       - name: Upload artifact
         if: ${{ !startsWith(github.ref, 'refs/tags/') }}

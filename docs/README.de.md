@@ -5,9 +5,23 @@
 **Sprachen:**
 [English](../README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-CHT.md) · [Русский](README.ru.md) · [Français](README.fr.md) · [Español](README.es.md) · [Português (BR)](README.pt-BR.md) · [한국어](README.ko.md) · [日本語](README.ja.md) · [Polski](README.pl.md)
 
+- [Profile und Gruppen](#profile-und-gruppen)
 - [Einstellungsordner](#einstellungsordner-auswählen)
 - [macOS: „Beschädigt"](#erste-schritte)
 - [Deinstallation](#deinstallation)
+
+---
+
+![EVE Settings Manager](screenshots/screenshot-macos.png)
+
+---
+
+## Profile und Gruppen
+
+- **Profile**: Damit kann ein Charakter je nach Situation zwischen verschiedenen Einstellungen wechseln. Es sind dieselben Profile wie im EVE-Launcher.
+- **Gruppen**: Damit können verschiedene Charaktere innerhalb eines Profils dieselben Einstellungen verwenden. Klicken Sie auf **+** neben den Gruppen-Tabs, um eine Gruppe zu erstellen. Ein Charakter oder Konto kann zu mehreren Gruppen gehören.
+- **Innerhalb einer Gruppe kopieren**: Öffnen Sie eine Gruppe und klicken Sie in einer Zeile auf das grüne Symbol, um deren Einstellungen auf die anderen Mitglieder zu kopieren. Charaktere außerhalb der Gruppe bleiben unverändert.
+- **Gruppe sichern**: Speichert nur die Dateien der Mitglieder. Wurde die Gruppe aufgelöst, wird sie beim Wiederherstellen ebenfalls wiederhergestellt.
 
 ---
 
@@ -29,7 +43,7 @@
 
 ## Einstellungsordner auswählen
 
-Die App sucht beim Start automatisch nach dem EVE-Einstellungsordner. Falls er nicht gefunden wird oder ein anderer Pfad benötigt wird, klicken Sie auf **Ordner manuell wählen**.
+Die App sucht beim Start automatisch nach dem EVE-Einstellungsordner. Falls er nicht gefunden wird oder ein anderer Pfad benötigt wird, klicken Sie auf **Ordner wählen**.
 
 **Standardpfade:**
 
@@ -86,7 +100,7 @@ Alle persistenten Daten werden lokal gespeichert — nichts wird an externe Serv
 
 ## Aus dem Quellcode bauen
 
-**Voraussetzungen:** Node.js 18+, pnpm
+**Voraussetzungen:** Node.js 22.13+, pnpm
 
 ```bash
 git clone https://github.com/mintnick/eve-settings-manager.git

@@ -5,9 +5,23 @@
 **Idiomas:**
 [English](../README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-CHT.md) · [Русский](README.ru.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md) · [한국어](README.ko.md) · [日本語](README.ja.md) · [Polski](README.pl.md)
 
+- [Perfis e grupos](#perfis-e-grupos)
 - [Pasta de configurações](#selecionar-a-pasta-de-configurações)
 - [macOS: «Danificado»](#como-começar)
 - [Desinstalação](#desinstalação)
+
+---
+
+![EVE Settings Manager](screenshots/screenshot-macos.png)
+
+---
+
+## Perfis e grupos
+
+- **Perfis** — permitem que um mesmo personagem alterne entre configurações conforme a situação. São os mesmos perfis que aparecem no launcher do EVE.
+- **Grupos** — permitem que vários personagens do mesmo perfil usem as mesmas configurações. Clique em **+** ao lado das abas de grupos para criar um. Um personagem ou uma conta pode estar em vários grupos.
+- **Copiar dentro de um grupo** — abra um grupo e clique no ícone verde de uma linha para copiar suas configurações para os outros membros. Personagens fora do grupo não são alterados.
+- **Backup do grupo** — salva apenas os arquivos dos membros. Se o grupo foi desfeito, a restauração também o traz de volta.
 
 ---
 
@@ -29,7 +43,7 @@
 
 ## Selecionar a pasta de configurações
 
-Ao iniciar, o aplicativo busca automaticamente a pasta de configurações do EVE. Se ela não for encontrada ou você precisar apontar para outro local, clique em **Selecionar pasta manualmente**.
+Ao iniciar, o aplicativo busca automaticamente a pasta de configurações do EVE. Se ela não for encontrada ou você precisar apontar para outro local, clique em **Escolher pasta**.
 
 **Locais padrão:**
 
@@ -86,7 +100,7 @@ Todos os dados persistentes são armazenados localmente — nada é enviado a se
 
 ## Compilar a partir do código-fonte
 
-**Pré-requisitos:** Node.js 18+, pnpm
+**Pré-requisitos:** Node.js 22.13+, pnpm
 
 ```bash
 git clone https://github.com/mintnick/eve-settings-manager.git

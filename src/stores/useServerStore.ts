@@ -1,14 +1,12 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
-import type { ServerDir, ServerStatus, EsiServer } from '../types'
+import type { ServerDir } from '../types'
 
 export const useServerStore = defineStore('server', () => {
   const eveFolder = ref<string | null>(null)
   const servers = ref<ServerDir[]>([])
   const activeServer = ref<ServerDir | null>(null)
-  const serverStatus = ref<ServerStatus | null>(null)
   const loadingFolder = ref(false)
-  const loadingStatus = ref(false)
 
   const hasFolder = computed(() => !!eveFolder.value)
   const activeServerName = computed(() => activeServer.value?.name ?? null)
@@ -69,24 +67,12 @@ export const useServerStore = defineStore('server', () => {
 
   async function selectServer(server: ServerDir) {
     activeServer.value = server
-    serverStatus.value = null
     await window.ipcRenderer.invoke('store:set-last-server', server.name)
   }
 
-  async function refreshStatus() {
-    if (!activeServer.value?.name) return
-    loadingStatus.value = true
-    try {
-      const esiServer: EsiServer = await window.ipcRenderer.invoke('server:infer-esi', activeServer.value.name)
-      serverStatus.value = await window.ipcRenderer.invoke('server:status', esiServer)
-    } finally {
-      loadingStatus.value = false
-    }
-  }
-
   return {
-    eveFolder, servers, activeServer, serverStatus,
-    loadingFolder, loadingStatus, hasFolder, activeServerName,
-    detectFolder, openFolderDialog, resetFolder, detectServers, selectServer, refreshStatus,
+    eveFolder, servers, activeServer,
+    loadingFolder, hasFolder, activeServerName,
+    detectFolder, openFolderDialog, resetFolder, detectServers, selectServer,
   }
 })

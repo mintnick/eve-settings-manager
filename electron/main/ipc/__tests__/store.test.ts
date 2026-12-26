@@ -28,13 +28,14 @@ vi.mock('electron-store', () => {
 // file — use distinct keys to avoid cross-test interference.
 import {
   getDescription, setDescription, deleteDescription,
-  getServerFolder, setServerFolder,
   getServerProfile, setServerProfile,
   getLastActiveServer, setLastActiveServer,
   getCustomEveFolder, setCustomEveFolder,
   getLanguage, setLanguage,
   getTheme, setTheme,
   getCachedCharNames, setCachedCharNames,
+  getTopBarCollapsed, setTopBarCollapsed,
+  getGroups, setGroups, moveGroups, copyGroups, restoreGroup,
 } from '../store.js'
 
 // ── Descriptions ──────────────────────────────────────────────────────────────
@@ -67,17 +68,6 @@ describe('description', () => {
 })
 
 // ── Per-server memory ─────────────────────────────────────────────────────────
-
-describe('serverFolder', () => {
-  it('returns undefined for unknown server', () => {
-    expect(getServerFolder('_unknown_server')).toBeUndefined()
-  })
-
-  it('round-trips a set path', () => {
-    setServerFolder('_tq', '/custom/eve/path')
-    expect(getServerFolder('_tq')).toBe('/custom/eve/path')
-  })
-})
 
 describe('serverProfile', () => {
   it('returns undefined for unknown server', () => {
@@ -161,5 +151,66 @@ describe('charNames cache', () => {
     setCachedCharNames({ '333': 'Old Name' })
     setCachedCharNames({ '333': 'New Name' })
     expect(getCachedCharNames()['333']).toBe('New Name')
+  })
+})
+
+// ── Top bar ───────────────────────────────────────────────────────────────────
+
+describe('topBarCollapsed', () => {
+  it('is expanded by default, then round-trips', () => {
+    expect(getTopBarCollapsed()).toBe(false)
+    setTopBarCollapsed(true)
+    expect(getTopBarCollapsed()).toBe(true)
+  })
+})
+
+// ── Groups ────────────────────────────────────────────────────────────────────
+
+describe('groups', () => {
+  const mining = { id: 'g1', name: 'Mining', color: '#3fae3f', members: ['core_char_1.dat', 'core_user_2.dat'] }
+
+  it('returns an empty list for a profile without groups', () => {
+    expect(getGroups('/eve/settings_None')).toEqual([])
+  })
+
+  it('keeps groups separate per profile', () => {
+    setGroups('/eve/settings_A', [mining])
+    expect(getGroups('/eve/settings_A')).toEqual([mining])
+    expect(getGroups('/eve/settings_B')).toEqual([])
+  })
+
+  it('moveGroups follows a renamed profile', () => {
+    setGroups('/eve/settings_Old', [mining])
+    moveGroups('/eve/settings_Old', '/eve/settings_New')
+    expect(getGroups('/eve/settings_Old')).toEqual([])
+    expect(getGroups('/eve/settings_New')).toEqual([mining])
+  })
+
+  it('moveGroups keeps the groups when the path is unchanged', () => {
+    setGroups('/eve/settings_Same', [mining])
+    moveGroups('/eve/settings_Same', '/eve/settings_Same')
+    expect(getGroups('/eve/settings_Same')).toEqual([mining])
+  })
+
+  it('copyGroups leaves the source in place', () => {
+    setGroups('/eve/settings_Src', [mining])
+    copyGroups('/eve/settings_Src', '/eve/settings_Copy')
+    expect(getGroups('/eve/settings_Src')).toEqual([mining])
+    expect(getGroups('/eve/settings_Copy')).toEqual([mining])
+  })
+
+  it('restoreGroup recreates a disbanded group', () => {
+    setGroups('/eve/settings_R1', [])
+    restoreGroup('/eve/settings_R1', mining)
+    expect(getGroups('/eve/settings_R1')).toEqual([mining])
+  })
+
+  it('restoreGroup adds missing members to a group that still exists', () => {
+    const renamed = { id: 'g1', name: 'Ice', color: '#e0912f', members: ['core_char_9.dat', 'core_char_1.dat'] }
+    setGroups('/eve/settings_R2', [renamed])
+    restoreGroup('/eve/settings_R2', mining)
+    expect(getGroups('/eve/settings_R2')).toEqual([
+      { ...renamed, members: ['core_char_9.dat', 'core_char_1.dat', 'core_user_2.dat'] },
+    ])
   })
 })

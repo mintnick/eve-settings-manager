@@ -1,7 +1,6 @@
 import { readdir } from 'node:fs/promises'
 import { join } from 'node:path'
-import type { ServerDir, ServerStatus, EsiServer } from './types.js'
-import { httpsGet } from './http.js'
+import type { ServerDir, EsiServer } from './types.js'
 
 export const SERVER_KEYWORDS: [string, string][] = [
   ['tranquil',   'Tranquility'],
@@ -61,26 +60,4 @@ export function inferEsiServer(serverDirName: string): EsiServer {
     || lower.includes('thunderdome') || lower.includes('buckshot')
     || lower.includes('tornado')) return 'other'
   return 'tq'
-}
-
-/**
- * Fetches live server status from ESI.
- */
-export async function getServerStatus(server: EsiServer): Promise<ServerStatus> {
-  // 'other' covers Singularity, Duality, Thunderdome — none have a public ESI endpoint.
-  if (server === 'other') return { online: false }
-  try {
-    let url: string
-    if (server === 'tq') {
-      url = 'https://esi.evetech.net/status/'
-    } else if (server === 'serenity') {
-      url = 'https://ali-esi.evepc.163.com/latest/status/?datasource=serenity'
-    } else {
-      url = 'https://ali-esi.evepc.163.com/latest/status/?datasource=infinity'
-    }
-    await httpsGet(url)
-    return { online: true }
-  } catch {
-    return { online: false }
-  }
 }

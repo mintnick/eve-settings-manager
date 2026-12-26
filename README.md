@@ -12,16 +12,13 @@
 
 <p align="center">
   <a href="https://github.com/mintnick/eve-settings-manager/releases/latest"><strong>Download ⬇</strong></a>
-  &nbsp;·&nbsp;
-  <a href="https://youtu.be/yBfFbY06otg"><strong>Demo Video ↗</strong></a>
-  &nbsp;·&nbsp;
-  <a href="https://www.virustotal.com/gui/file/9bd8174932cc0c0d14cf5fd1910805bf8206456843a844c709aebd579bd7b5ae?nocache=1"><strong>VirusTotal ↗</strong></a>
 </p>
 
 <p align="center">
   <a href="docs/README.zh-CN.md">简体中文</a> · <a href="docs/README.zh-CHT.md">繁體中文</a> · <a href="docs/README.ru.md">Русский</a> · <a href="docs/README.de.md">Deutsch</a> · <a href="docs/README.fr.md">Français</a> · <a href="docs/README.es.md">Español</a> · <a href="docs/README.pt-BR.md">Português (BR)</a> · <a href="docs/README.ko.md">한국어</a> · <a href="docs/README.ja.md">日本語</a> · <a href="docs/README.pl.md">Polski</a>
 </p>
 
+- [Profiles and Groups](#profiles-and-groups)
 - [Settings Folder](#selecting-the-settings-folder)
 - [macOS: "Damaged"](#download)
 - [Uninstall](#uninstalling)
@@ -29,6 +26,15 @@
 ---
 
 ![EVE Settings Manager](docs/screenshots/screenshot-macos.png)
+
+---
+
+## Profiles and Groups
+
+- **Profiles** — let one character switch between different settings for different situations. These are the same profiles you see in the EVE launcher.
+- **Groups** — let different characters in the same profile share the same settings. Click **+** next to the group tabs to create one. A character or account can be in several groups.
+- **Copy within a group** — open a group and click the green icon on a row to copy its settings to the others in that group. Characters outside the group are not touched.
+- **Back up a group** — saves only its members' files. Restoring the backup also brings the group back if you removed it.
 
 ---
 
@@ -50,7 +56,7 @@ Go to the [Releases](https://github.com/mintnick/eve-settings-manager/releases/l
 
 ## Selecting the Settings Folder
 
-The app looks for your EVE settings folder automatically on startup. If it is not found, or you need to point it to a different location, use the **Manually Select Folder** button.
+The app looks for your EVE settings folder automatically on startup. If it is not found, or you need to point it to a different location, use the **Choose Folder** button.
 
 **Default locations:**
 
@@ -107,7 +113,7 @@ Everything is stored locally — nothing is sent to any server (ESI character na
 
 ## Building from Source
 
-**Prerequisites:** Node.js 18+, pnpm
+**Prerequisites:** Node.js 22.13+, pnpm
 
 ```bash
 git clone https://github.com/mintnick/eve-settings-manager.git

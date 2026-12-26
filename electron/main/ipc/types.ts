@@ -28,6 +28,15 @@ export interface UserFile {
 
 export type SettingsFile = CharFile | UserFile
 
+// A named set of characters/accounts inside one profile. Members are filenames
+// (core_char_<id>.dat / core_user_<id>.dat); a file may belong to several groups.
+export interface Group {
+  id: string
+  name: string
+  color: string
+  members: string[]
+}
+
 export interface Backup {
   type: 'folder' | 'file'
   name: string
@@ -35,19 +44,7 @@ export interface Backup {
   path: string
   createdAt: number
   fileCount: number
-}
-
-export interface SavedSnapshot {
-  name: string
-  path: string
-  fileType: 'char' | 'user'
-  server: string
-  createdAt: number
-}
-
-export interface ServerStatus {
-  online: boolean
-  error?: string
+  groupName?: string // set on group backups: restoring brings this group back
 }
 
 export type EsiServer = 'tq' | 'serenity' | 'infinity' | 'other'
