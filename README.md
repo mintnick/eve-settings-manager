@@ -50,7 +50,7 @@ Go to the [Releases](https://github.com/mintnick/eve-settings-manager/releases/l
 
 ## Selecting the Settings Folder
 
-The app looks for your EVE settings folder automatically on startup. If it is not found, or you need to point it to a different location, use the **Manually Select Folder** button.
+The app looks for your EVE settings folder automatically on startup. If it is not found, or you need to point it to a different location, use the **Choose Folder** button.
 
 **Default locations:**
 

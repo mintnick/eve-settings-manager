@@ -189,7 +189,7 @@ async function createFileBackupDirect(file: SettingsFile) {
   const name = file.path.split(/[\\/]/).pop()?.replace(/\.dat$/, '') ?? file.id
   const displayName = file.type === 'char'
     ? (file.charName ?? settingsStore.charNames[file.id])
-    : `Account ${file.id}`
+    : undefined // named by backupDisplayName in the current language
   const exists = backupStore.backups.some(b => b.name === name && b.type === 'file')
   if (exists) {
     openWarnDialog(
@@ -219,7 +219,8 @@ const syncTargets = computed(() => {
 function syncTargetLabel(file: SettingsFile): string {
   if (file.type === 'char') return (file as CharFile).charName ?? file.id
   const note = settingsStore.descriptions[file.filename]
-  return note ? `Account ${file.id} — ${note}` : `Account ${file.id}`
+  const name = t('table.accountName', { id: file.id })
+  return note ? `${name} — ${note}` : name
 }
 
 const syncScope = computed(() => groupStore.activeGroup
@@ -277,6 +278,8 @@ async function proceedWarn() {
 // ── Backup put back ────────────────────────────────────────────────────────────
 function backupDisplayName(backup: Backup): string {
   if (backup.type === 'folder') return backup.name
+  const userMatch = backup.name.match(/^core_user_(.+)$/)
+  if (userMatch) return t('table.accountName', { id: userMatch[1] })
   if (backup.displayName) return backup.displayName
   const charMatch = backup.name.match(/^core_char_(.+)$/)
   if (charMatch) {
@@ -284,8 +287,6 @@ function backupDisplayName(backup: Backup): string {
       ?? settingsStore.charFiles.find(f => f.id === charMatch[1])?.charName
       ?? charMatch[1]
   }
-  const userMatch = backup.name.match(/^core_user_(.+)$/)
-  if (userMatch) return `Account ${userMatch[1]}`
   return backup.name
 }
 
@@ -912,7 +913,7 @@ async function setLanguage(lang: string) {
         <table class="info-path-table">
           <tr><td>macOS</td><td><code>~/Library/Application Support/CCP/EVE</code></td></tr>
           <tr><td>Windows</td><td><code>%LOCALAPPDATA%\CCP\EVE</code></td></tr>
-          <tr><td>Linux</td><td>varies by Wine / Proton prefix</td></tr>
+          <tr><td>Linux</td><td>{{ t('info.linuxPath') }}</td></tr>
         </table>
         <p class="info-tip">{{ t('info.folderTip') }}</p>
 
