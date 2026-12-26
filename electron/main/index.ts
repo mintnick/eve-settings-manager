@@ -53,11 +53,9 @@ const preload = path.join(__dirname, '../preload/index.mjs')
 const indexHtml = path.join(RENDERER_DIST, 'index.html')
 
 interface WindowBounds { x: number; y: number; width: number; height: number }
-const defaultWidth  = process.platform === 'win32' ? 1280 : 1050
-const defaultHeight = process.platform === 'win32' ?  780 :  660
 const windowStore = new ElectronStore<{ bounds: WindowBounds }>({
   name: 'window-state',
-  defaults: { bounds: { x: 0, y: 0, width: defaultWidth, height: defaultHeight } },
+  defaults: { bounds: { x: 0, y: 0, width: 1280, height: 780 } },
 })
 
 async function createWindow() {
