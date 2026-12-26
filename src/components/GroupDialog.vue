@@ -17,11 +17,10 @@ const visible = ref(false)
 const mode = ref<Mode>('create')
 const name = ref('')
 const nameError = ref('')
-const kind = ref<'char' | 'user'>('char')
 const query = ref('')
 const ungroupedOnly = ref(false)
 const selected = ref(new Set<string>())
-const lastClicked = ref<string | null>(null)
+const lastClicked = ref<Record<string, string>>({}) // per column, for Shift+click
 const nameInput = ref<{ focus: () => void; select: () => void }>()
 const searchInput = ref<{ focus: () => void }>()
 
@@ -46,8 +45,6 @@ function candidates(files: SettingsFile[]): SettingsFile[] {
   const members = groupStore.activeGroup?.members ?? []
   return files.filter(f => !members.includes(f.filename))
 }
-const charCandidates = computed(() => candidates(settingsStore.charFiles))
-const userCandidates = computed(() => candidates(settingsStore.userFiles))
 
 function label(file: SettingsFile): string {
   if (file.type === 'char') return file.charName ?? settingsStore.charNames[file.id] ?? file.id
@@ -55,18 +52,22 @@ function label(file: SettingsFile): string {
   return note ? `${file.id} — ${note}` : file.id
 }
 
-const results = computed(() => {
+function matching(files: SettingsFile[]): SettingsFile[] {
   const q = query.value.trim().toLowerCase()
-  return (kind.value === 'char' ? charCandidates.value : userCandidates.value)
+  return candidates(files)
     .filter(f => !q || `${label(f)} ${f.id}`.toLowerCase().includes(q))
     .filter(f => !ungroupedOnly.value || !groupStore.groupsOf(f.filename).length)
     .sort((a, b) => label(a).localeCompare(label(b), undefined, { numeric: true }))
-})
+}
 
-const allResultsSelected = computed(() =>
-  results.value.length > 0 && results.value.every(f => selected.value.has(f.filename)))
-const someResultsSelected = computed(() =>
-  !allResultsSelected.value && results.value.some(f => selected.value.has(f.filename)))
+// Both columns share the search box and the "ungrouped only" filter
+const columns = computed(() => [
+  { kind: 'char', title: t('table.characters'), files: matching(settingsStore.charFiles) },
+  { kind: 'user', title: t('table.accounts'), files: matching(settingsStore.userFiles) },
+].map(col => {
+  const count = col.files.filter(f => selected.value.has(f.filename)).length
+  return { ...col, all: count > 0 && count === col.files.length, some: count > 0 && count < col.files.length }
+}))
 
 function setSelected(filenames: string[], on: boolean) {
   for (const f of filenames) {
@@ -76,27 +77,26 @@ function setSelected(filenames: string[], on: boolean) {
 }
 
 // Shift+click applies the clicked state to every row since the last click
-function onRowClick(e: MouseEvent, filename: string) {
+function onRowClick(e: MouseEvent, kind: string, files: SettingsFile[], filename: string) {
   const on = (e.target as HTMLInputElement).checked
-  const order = results.value.map(f => f.filename)
-  const from = lastClicked.value ? order.indexOf(lastClicked.value) : -1
+  const order = files.map(f => f.filename)
+  const from = order.indexOf(lastClicked.value[kind])
   const to = order.indexOf(filename)
   const range = e.shiftKey && from >= 0
     ? order.slice(Math.min(from, to), Math.max(from, to) + 1)
     : [filename]
   setSelected(range, on)
-  lastClicked.value = filename
+  lastClicked.value[kind] = filename
 }
 
 function open(newMode: Mode, preselect?: SettingsFile) {
   mode.value = newMode
   name.value = newMode === 'rename' ? groupStore.activeGroup?.name ?? '' : ''
   nameError.value = ''
-  kind.value = preselect?.type ?? 'char'
   query.value = ''
   ungroupedOnly.value = false
   selected.value = new Set(preselect ? [preselect.filename] : [])
-  lastClicked.value = null
+  lastClicked.value = {}
   visible.value = true
 }
 
@@ -134,7 +134,7 @@ defineExpose({ open })
 </script>
 
 <template>
-  <el-dialog v-model="visible" :title="title" :width="picksMembers ? '560px' : '360px'" top="8vh" @opened="focusFirst">
+  <el-dialog v-model="visible" :title="title" :width="picksMembers ? 'min(800px, 94vw)' : '360px'" top="8vh" @opened="focusFirst">
     <template v-if="hasName">
       <el-input
         ref="nameInput"
@@ -149,33 +149,34 @@ defineExpose({ open })
     </template>
 
     <div v-if="picksMembers" class="group-picker" :class="{ 'group-picker-spaced': hasName }">
-      <el-input ref="searchInput" v-model="query" :placeholder="t('group.searchPlaceholder')" :prefix-icon="Search" clearable />
       <div class="group-picker-filters">
-        <el-radio-group v-model="kind" size="small" @change="lastClicked = null">
-          <el-radio-button value="char">{{ t('table.characters') }} {{ charCandidates.length }}</el-radio-button>
-          <el-radio-button value="user">{{ t('table.accounts') }} {{ userCandidates.length }}</el-radio-button>
-        </el-radio-group>
+        <el-input ref="searchInput" v-model="query" :placeholder="t('group.searchPlaceholder')" :prefix-icon="Search" clearable />
         <el-checkbox v-model="ungroupedOnly">{{ t('group.ungroupedOnly') }}</el-checkbox>
       </div>
-      <div class="sync-select-all">
-        <el-checkbox
-          :model-value="allResultsSelected"
-          :indeterminate="someResultsSelected"
-          :disabled="!results.length"
-          @change="(val: unknown) => setSelected(results.map(f => f.filename), !!val)"
-        >{{ t('group.selectResults') }}</el-checkbox>
-      </div>
-      <div class="group-picker-list">
-        <label v-for="file in results" :key="file.filename" class="group-picker-row">
-          <input
-            type="checkbox"
-            :checked="selected.has(file.filename)"
-            @click="onRowClick($event, file.filename)"
-          />
-          <span class="group-picker-name" :title="label(file)">{{ label(file) }}</span>
-          <GroupBadges :groups="groupStore.groupsOf(file.filename)" />
-        </label>
-        <p v-if="!results.length" class="sync-no-targets">{{ t('group.noResults') }}</p>
+      <div class="group-picker-columns">
+        <div v-for="col in columns" :key="col.kind" class="group-picker-column">
+          <div class="group-picker-title">{{ col.title }} ({{ col.files.length }})</div>
+          <div class="sync-select-all">
+            <el-checkbox
+              :model-value="col.all"
+              :indeterminate="col.some"
+              :disabled="!col.files.length"
+              @change="(val: unknown) => setSelected(col.files.map(f => f.filename), !!val)"
+            >{{ t('group.selectResults') }}</el-checkbox>
+          </div>
+          <div class="group-picker-list">
+            <label v-for="file in col.files" :key="file.filename" class="group-picker-row">
+              <input
+                type="checkbox"
+                :checked="selected.has(file.filename)"
+                @click="onRowClick($event, col.kind, col.files, file.filename)"
+              />
+              <span class="group-picker-name" :title="label(file)">{{ label(file) }}</span>
+              <GroupBadges :groups="groupStore.groupsOf(file.filename)" />
+            </label>
+            <p v-if="!col.files.length" class="sync-no-targets">{{ t('group.noResults') }}</p>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -190,7 +191,11 @@ defineExpose({ open })
 <style>
 .group-picker { display: flex; flex-direction: column; gap: 8px; }
 .group-picker-spaced { margin-top: 14px; }
-.group-picker-filters { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; }
+.group-picker-filters { display: flex; align-items: center; gap: 16px; }
+.group-picker-filters .el-input { flex: 1; }
+.group-picker-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.group-picker-column { min-width: 0; }
+.group-picker-title { font-size: 14px; font-weight: 600; color: var(--el-text-color-regular); }
 .group-picker-list { height: 300px; overflow-y: auto; }
 .group-picker-row {
   display: flex;
@@ -205,6 +210,6 @@ defineExpose({ open })
 }
 .group-picker-row:hover { background: var(--el-fill-color-light); }
 .group-picker-row input { flex-shrink: 0; margin: 0; accent-color: var(--el-color-primary); }
-.group-picker-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.group-picker-name { flex: 1 0 50%; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .group-picker-count { float: left; line-height: 32px; font-size: 13px; color: var(--el-text-color-secondary); }
 </style>
