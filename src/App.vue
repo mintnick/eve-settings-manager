@@ -8,6 +8,7 @@ import { useBackupStore } from './stores/useBackupStore'
 import { useGroupStore } from './stores/useGroupStore'
 import GroupBadges from './components/GroupBadges.vue'
 import GroupColorPicker from './components/GroupColorPicker.vue'
+import FileGroupsDialog from './components/FileGroupsDialog.vue'
 import GroupDialog from './components/GroupDialog.vue'
 import type { CharFile, SettingsFile, Backup, Group } from './types'
 import {
@@ -24,6 +25,7 @@ import {
   Moon,
   Plus,
   EditPen,
+  PriceTag,
   User,
   Close,
   ArrowUp,
@@ -69,6 +71,7 @@ watch(() => profileStore.activeProfile, async () => {
 
 // ── Groups ─────────────────────────────────────────────────────────────────────
 const groupDialog = ref<InstanceType<typeof GroupDialog>>()
+const fileGroupsDialog = ref<InstanceType<typeof FileGroupsDialog>>()
 
 function inActiveGroup(file: SettingsFile): boolean {
   return !groupStore.activeGroup || groupStore.activeGroup.members.includes(file.filename)
@@ -76,7 +79,7 @@ function inActiveGroup(file: SettingsFile): boolean {
 // What the tables show, and therefore what a sync can reach: the whole profile or one group
 const visibleCharFiles = computed(() => settingsStore.charFiles.filter(inActiveGroup))
 const visibleUserFiles = computed(() => settingsStore.userFiles.filter(inActiveGroup))
-const actionsWidth = computed(() => groupStore.activeGroup ? 92 : 64)
+const actionsWidth = computed(() => groupStore.activeGroup ? 124 : 98)
 
 const ALL_TAB = 'all'
 const groupTab = computed(() => groupStore.activeGroupId ?? ALL_TAB)
@@ -654,11 +657,24 @@ async function setLanguage(lang: string) {
                 <el-icon><Plus /></el-icon>
               </button>
             </el-tooltip>
-            <el-tooltip v-if="profileStore.profiles.length" :content="t('group.collapse')" :hide-after="0" placement="top">
-              <button class="profile-tab-btn top-bar-fold" aria-expanded="true" :aria-label="t('group.collapse')" @click="setTopBarExpanded(false)">
-                <el-icon><ArrowUp /></el-icon>
-              </button>
-            </el-tooltip>
+            <div class="top-bar-tools">
+              <el-tooltip :hide-after="0" placement="bottom-end">
+                <template #content>
+                  <div class="top-bar-help">
+                    <p><b>{{ t('table.profilesLabel') }}</b><br />{{ t('group.profileHelp') }}</p>
+                    <p><b>{{ t('group.label') }}</b><br />{{ t('group.groupHelp') }}</p>
+                  </div>
+                </template>
+                <el-icon class="top-bar-help-icon" tabindex="0"><QuestionFilled /></el-icon>
+              </el-tooltip>
+              <button
+                v-if="profileStore.profiles.length"
+                class="top-bar-fold"
+                aria-expanded="true"
+                :title="t('group.collapse')"
+                @click="setTopBarExpanded(false)"
+              >{{ t('group.fold') }} <el-icon><ArrowUp /></el-icon></button>
+            </div>
           </div>
 
           <!-- Group tabs -->
@@ -743,6 +759,9 @@ async function setLanguage(lang: string) {
                     <el-tooltip :content="groupStore.activeGroup ? t('group.syncTip', { name: groupStore.activeGroup.name }) : t('table.syncTip')" :hide-after="0" placement="top">
                       <el-icon class="row-icon sync-icon" @click.stop="openSyncDialog(row)"><Share /></el-icon>
                     </el-tooltip>
+                    <el-tooltip :content="t('group.edit')" :hide-after="0" placement="top">
+                      <el-icon class="row-icon group-edit-icon" @click.stop="fileGroupsDialog?.open(row, syncTargetLabel(row))"><PriceTag /></el-icon>
+                    </el-tooltip>
                     <el-tooltip v-if="groupStore.activeGroup" :content="t('group.removeMember')" :hide-after="0" placement="top">
                       <el-icon class="row-icon group-remove-icon" @click.stop="removeFromGroup(row)"><Close /></el-icon>
                     </el-tooltip>
@@ -763,7 +782,7 @@ async function setLanguage(lang: string) {
               :empty-text="groupStore.activeGroup ? t('group.noMembers') : profileStore.activeProfile ? t('table.noAccountFiles') : t('table.selectProfile')"
               class="settings-table"
             >
-              <el-table-column prop="id" :label="t('table.colAccountId')" sortable width="110">
+              <el-table-column prop="id" :label="t('table.colAccountId')" sortable width="130">
                 <template #default="{ row }">
                   <div class="name-cell">
                     <span class="name-cell-text">{{ row.id }}</span>
@@ -798,6 +817,9 @@ async function setLanguage(lang: string) {
                     </el-tooltip>
                     <el-tooltip :content="groupStore.activeGroup ? t('group.syncTip', { name: groupStore.activeGroup.name }) : t('table.syncTipAccount')" :hide-after="0" placement="top">
                       <el-icon class="row-icon sync-icon" @click.stop="openSyncDialog(row)"><Share /></el-icon>
+                    </el-tooltip>
+                    <el-tooltip :content="t('group.edit')" :hide-after="0" placement="top">
+                      <el-icon class="row-icon group-edit-icon" @click.stop="fileGroupsDialog?.open(row, syncTargetLabel(row))"><PriceTag /></el-icon>
                     </el-tooltip>
                     <el-tooltip v-if="groupStore.activeGroup" :content="t('group.removeMember')" :hide-after="0" placement="top">
                       <el-icon class="row-icon group-remove-icon" @click.stop="removeFromGroup(row)"><Close /></el-icon>
@@ -853,6 +875,7 @@ async function setLanguage(lang: string) {
     </el-dialog>
 
     <GroupDialog ref="groupDialog" />
+    <FileGroupsDialog ref="fileGroupsDialog" @create="groupDialog?.open('create', $event)" />
 
     <!-- Sync picker dialog -->
     <el-dialog v-model="syncDialog" :title="syncSource ? t('dialog.syncFrom', { name: syncTargetLabel(syncSource) }) : ''" width="400px">
@@ -1152,7 +1175,32 @@ html, body, #app {
 .profile-tab-btn:hover { color: var(--el-text-color-primary); background: var(--el-fill-color-light); }
 .profile-add-btn { color: var(--profile-color); }
 .group-add-btn { color: var(--group-color); }
-.top-bar-fold { margin-left: auto; }
+.top-bar-tools { display: flex; flex-shrink: 0; align-items: center; gap: 10px; margin-left: auto; padding-left: 12px; }
+.top-bar-help-icon { font-size: 18px; color: var(--el-text-color-secondary); cursor: help; }
+.top-bar-help-icon:hover { color: var(--el-text-color-primary); }
+.top-bar-help { max-width: 320px; font-size: 14px; line-height: 1.5; }
+.top-bar-help p { margin: 4px 0; }
+.top-bar-help p + p { margin-top: 10px; }
+.top-bar-fold {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--el-border-color);
+  border-radius: var(--el-border-radius-base);
+  background: var(--el-fill-color-blank);
+  color: var(--el-text-color-regular);
+  font: inherit;
+  font-size: 14px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.top-bar-fold:hover {
+  color: var(--el-color-primary);
+  border-color: var(--el-color-primary);
+  background: var(--el-color-primary-light-9);
+}
 
 /* EVE's own tag colors: alliance blue for profiles, corporation green for groups.
    Light mode has the exact in-game values; they are too dim for text on dark. */
@@ -1269,6 +1317,7 @@ html:not(.dark) { --profile-color: #042274; --group-color: #147614; }
 .notes-icon:hover { color: var(--el-text-color-primary) !important; }
 .backup-icon { color: var(--el-color-primary) !important; }
 .sync-icon { color: #4caf6e !important; }
+.group-edit-icon { color: #e0912f !important; }
 .group-remove-icon { color: var(--el-text-color-secondary) !important; }
 .group-remove-icon:hover { color: var(--el-text-color-primary) !important; }
 .name-cell { display: flex; flex-direction: column; min-width: 0; line-height: 20px; }

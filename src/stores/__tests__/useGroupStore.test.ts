@@ -105,4 +105,13 @@ describe('useGroupStore', () => {
     expect(store.groups[0].color).toBeTruthy()
     expect(store.groups[1].color).not.toBe(store.groups[0].color)
   })
+
+  it('setGroupsOf puts a file in exactly the given groups, leaving other members alone', async () => {
+    const store = useGroupStore()
+    await store.loadGroups()
+    await store.createGroup('A', ['core_char_1.dat', 'core_char_2.dat'])
+    await store.createGroup('B', [])
+    await store.setGroupsOf('core_char_1.dat', [store.groups[1].id])
+    expect(saved[A.path].map(g => g.members)).toEqual([['core_char_2.dat'], ['core_char_1.dat']])
+  })
 })

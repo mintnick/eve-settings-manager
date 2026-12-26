@@ -130,5 +130,11 @@ export default {
     deletedWithProfile: 'Its groups will be removed too.',
     color: 'Group color',
     restored: 'The group "{name}" will be restored too.',
+    edit: 'Edit groups',
+    editFor: 'Groups for {name}',
+    noGroups: 'No groups yet',
+    fold: 'Collapse',
+    profileHelp: 'Lets one character switch between different settings for different situations.',
+    groupHelp: 'Lets different characters share the same settings.',
   },
 }

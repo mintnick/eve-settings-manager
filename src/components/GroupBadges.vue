@@ -22,14 +22,14 @@ const allNames = computed(() => props.groups.map(g => g.name).join(', '))
 .group-badges { display: flex; gap: 4px; min-width: 0; overflow: hidden; }
 .group-badge {
   min-width: 0;
-  max-width: 90px;
+  max-width: 110px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  padding: 0 5px;
+  padding: 0 6px;
   border-radius: 4px;
-  font-size: 11px;
-  line-height: 16px;
+  font-size: 13px;
+  line-height: 19px;
   color: color-mix(in srgb, var(--badge-color) 70%, var(--el-text-color-primary));
   background: color-mix(in srgb, var(--badge-color) 22%, transparent);
 }

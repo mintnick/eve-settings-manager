@@ -131,5 +131,11 @@ export default {
     deletedWithProfile: '其中的群組也會一併刪除。',
     color: '群組顏色',
     restored: '群組「{name}」也會一併還原。',
+    edit: '編輯群組',
+    editFor: '編輯 {name} 的群組',
+    noGroups: '尚無群組',
+    fold: '收合',
+    profileHelp: '讓同一個角色在不同情況下切換不同的設定。',
+    groupHelp: '讓不同的角色使用同一套設定。',
   },
 }

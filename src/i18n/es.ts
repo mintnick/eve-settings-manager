@@ -130,5 +130,11 @@ export default {
     deletedWithProfile: 'Sus grupos también se eliminarán.',
     color: 'Color del grupo',
     restored: 'El grupo "{name}" también se restaurará.',
+    edit: 'Editar grupos',
+    editFor: 'Grupos de {name}',
+    noGroups: 'Aún no hay grupos',
+    fold: 'Contraer',
+    profileHelp: 'Permite que un mismo personaje cambie de configuración según la situación.',
+    groupHelp: 'Permite que varios personajes usen la misma configuración.',
   },
 }

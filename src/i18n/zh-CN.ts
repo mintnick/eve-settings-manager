@@ -131,5 +131,11 @@ export default {
     deletedWithProfile: '其中的分组也会一并删除。',
     color: '分组颜色',
     restored: '分组「{name}」也会一并恢复。',
+    edit: '编辑分组',
+    editFor: '编辑 {name} 的分组',
+    noGroups: '还没有分组',
+    fold: '收起',
+    profileHelp: '让同一个角色在不同情况下切换不同的设置。',
+    groupHelp: '让不同的角色使用同一套设置。',
   },
 }

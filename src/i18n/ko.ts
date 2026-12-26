@@ -131,5 +131,11 @@ export default {
     deletedWithProfile: '이 프로필의 그룹도 함께 삭제됩니다.',
     color: '그룹 색상',
     restored: '"{name}" 그룹도 함께 복원됩니다.',
+    edit: '그룹 편집',
+    editFor: '{name}의 그룹 편집',
+    noGroups: '아직 그룹이 없습니다',
+    fold: '접기',
+    profileHelp: '한 캐릭터가 상황에 따라 다른 설정으로 전환할 수 있습니다.',
+    groupHelp: '여러 캐릭터가 같은 설정을 사용할 수 있습니다.',
   },
 }

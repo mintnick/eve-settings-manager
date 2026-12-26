@@ -88,14 +88,14 @@ function onRowClick(e: MouseEvent, filename: string) {
   lastClicked.value = filename
 }
 
-function open(newMode: Mode) {
+function open(newMode: Mode, preselect?: SettingsFile) {
   mode.value = newMode
   name.value = newMode === 'rename' ? groupStore.activeGroup?.name ?? '' : ''
   nameError.value = ''
-  kind.value = 'char'
+  kind.value = preselect?.type ?? 'char'
   query.value = ''
   ungroupedOnly.value = false
-  selected.value = new Set()
+  selected.value = new Set(preselect ? [preselect.filename] : [])
   lastClicked.value = null
   visible.value = true
 }

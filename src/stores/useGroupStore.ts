@@ -89,9 +89,19 @@ export const useGroupStore = defineStore('group', () => {
     await save()
   }
 
+  /** Makes a file a member of exactly the given groups. */
+  async function setGroupsOf(filename: string, ids: string[]) {
+    for (const g of groups.value) {
+      const isMember = g.members.includes(filename)
+      if (ids.includes(g.id) && !isMember) g.members.push(filename)
+      else if (!ids.includes(g.id) && isMember) g.members = g.members.filter(f => f !== filename)
+    }
+    await save()
+  }
+
   return {
     groups, activeGroupId, activeGroup,
     loadGroups, selectGroup, groupsOf, nameTaken,
-    createGroup, renameGroup, setColor, disbandGroup, addMembers, removeMember,
+    createGroup, renameGroup, setColor, disbandGroup, addMembers, removeMember, setGroupsOf,
   }
 })

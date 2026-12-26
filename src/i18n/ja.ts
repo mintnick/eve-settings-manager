@@ -131,5 +131,11 @@ export default {
     deletedWithProfile: 'このプロファイルのグループも削除されます。',
     color: 'グループの色',
     restored: 'グループ「{name}」も復元されます。',
+    edit: 'グループを編集',
+    editFor: '{name} のグループを編集',
+    noGroups: 'グループがありません',
+    fold: '折りたたむ',
+    profileHelp: '1 人のキャラクターが状況に応じて設定を切り替えるためのものです。',
+    groupHelp: '複数のキャラクターで同じ設定を使うためのものです。',
   },
 }
