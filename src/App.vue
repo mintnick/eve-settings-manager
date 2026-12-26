@@ -1209,8 +1209,10 @@ html, body, #app {
 html:not(.dark) { --profile-color: #042274; --group-color: #147614; }
 .profile-tabs-row .profile-tabs { --el-color-primary: var(--profile-color); }
 /* Mixed with the text color so every preset stays readable in both themes */
-.group-name { color: color-mix(in srgb, var(--name-color, var(--group-color)) 80%, var(--el-text-color-primary)); }
-.profile-tabs-row.group-tabs-row .profile-tabs { --el-color-primary: var(--active-group-color, var(--group-color)); }
+.group-name { color: color-mix(in srgb, var(--name-color, var(--el-text-color-primary)) 80%, var(--el-text-color-primary)); }
+/* "All" keeps the default text color; group names bring their own */
+.profile-tabs-row.group-tabs-row .profile-tabs { --el-color-primary: var(--active-group-color, var(--el-text-color-primary)); }
+.group-tabs-row .profile-tabs .el-tabs__item { color: var(--el-text-color-primary) !important; }
 
 .top-bar-slim {
   flex-shrink: 0;
