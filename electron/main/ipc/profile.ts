@@ -2,7 +2,7 @@ import { readdir, mkdir, rename, rm, cp } from 'node:fs/promises'
 import { join } from 'node:path'
 import type { Profile } from './types.js'
 
-function profileDir(serverPath: string, name: string): string {
+export function profileDir(serverPath: string, name: string): string {
   return join(serverPath, `settings_${name}`)
 }
 

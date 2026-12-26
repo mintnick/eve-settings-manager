@@ -1,5 +1,5 @@
 import { app } from 'electron'
-import { readdir, mkdir, stat, copyFile, writeFile, readFile } from 'node:fs/promises'
+import { readdir, mkdir, stat, copyFile, writeFile, readFile, rm } from 'node:fs/promises'
 import { join, basename, dirname } from 'node:path'
 import type { Backup } from './types.js'
 
@@ -32,16 +32,24 @@ async function removeMeta(name: string): Promise<void> {
 }
 
 /**
- * Creates a named backup of all .dat files in a profile directory.
+ * Creates a named backup of the .dat files in a profile directory — all of them,
+ * or only `filenames` when given (group backup).
  * Files are copied into: <userData>/backups/<name>/
  */
-export async function createBackup(profilePath: string, name: string): Promise<Backup> {
+export async function createBackup(profilePath: string, name: string, filenames?: string[]): Promise<Backup> {
   const backupPath = join(getBackupRoot(), name)
   await mkdir(backupPath, { recursive: true })
 
   const entries = await readdir(profilePath, { withFileTypes: true })
-  const datFiles = entries.filter(e => e.isFile() && e.name.endsWith('.dat'))
+  const datFiles = entries.filter(e =>
+    e.isFile() && e.name.endsWith('.dat') && (!filenames || filenames.includes(e.name)))
   await Promise.all(datFiles.map(e => copyFile(join(profilePath, e.name), join(backupPath, e.name))))
+
+  // When overwriting an existing backup, drop files that aren't part of the new
+  // one — otherwise restoring would also bring back stale settings.
+  const kept = new Set(datFiles.map(e => e.name))
+  const stale = (await readdir(backupPath)).filter(f => f.endsWith('.dat') && !kept.has(f))
+  await Promise.all(stale.map(f => rm(join(backupPath, f))))
 
   return {
     type: 'folder',
@@ -145,7 +153,6 @@ export async function restoreFileBackup(profilePath: string, backupFilePath: str
  * Deletes a named folder backup directory.
  */
 export async function deleteBackup(backupPath: string): Promise<void> {
-  const { rm } = await import('node:fs/promises')
   await rm(backupPath, { recursive: true, force: true })
 }
 
@@ -153,7 +160,6 @@ export async function deleteBackup(backupPath: string): Promise<void> {
  * Deletes a single file backup and removes its entry from meta.json.
  */
 export async function deleteFileBackup(backupFilePath: string): Promise<void> {
-  const { rm } = await import('node:fs/promises')
   await rm(backupFilePath, { force: true })
   const name = basename(backupFilePath).replace(/\.dat$/, '')
   await removeMeta(name)

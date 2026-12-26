@@ -35,6 +35,8 @@ import {
   getLanguage, setLanguage,
   getTheme, setTheme,
   getCachedCharNames, setCachedCharNames,
+  getTopBar, setTopBar,
+  getGroups, setGroups, moveGroups, copyGroups,
 } from '../store.js'
 
 // ── Descriptions ──────────────────────────────────────────────────────────────
@@ -161,5 +163,51 @@ describe('charNames cache', () => {
     setCachedCharNames({ '333': 'Old Name' })
     setCachedCharNames({ '333': 'New Name' })
     expect(getCachedCharNames()['333']).toBe('New Name')
+  })
+})
+
+// ── Top bar ───────────────────────────────────────────────────────────────────
+
+describe('topBar', () => {
+  it('is empty until the user chooses, then round-trips', () => {
+    expect(getTopBar()).toBe('')
+    setTopBar('collapsed')
+    expect(getTopBar()).toBe('collapsed')
+  })
+})
+
+// ── Groups ────────────────────────────────────────────────────────────────────
+
+describe('groups', () => {
+  const mining = { id: 'g1', name: 'Mining', members: ['core_char_1.dat', 'core_user_2.dat'] }
+
+  it('returns an empty list for a profile without groups', () => {
+    expect(getGroups('/eve/settings_None')).toEqual([])
+  })
+
+  it('keeps groups separate per profile', () => {
+    setGroups('/eve/settings_A', [mining])
+    expect(getGroups('/eve/settings_A')).toEqual([mining])
+    expect(getGroups('/eve/settings_B')).toEqual([])
+  })
+
+  it('moveGroups follows a renamed profile', () => {
+    setGroups('/eve/settings_Old', [mining])
+    moveGroups('/eve/settings_Old', '/eve/settings_New')
+    expect(getGroups('/eve/settings_Old')).toEqual([])
+    expect(getGroups('/eve/settings_New')).toEqual([mining])
+  })
+
+  it('moveGroups keeps the groups when the path is unchanged', () => {
+    setGroups('/eve/settings_Same', [mining])
+    moveGroups('/eve/settings_Same', '/eve/settings_Same')
+    expect(getGroups('/eve/settings_Same')).toEqual([mining])
+  })
+
+  it('copyGroups leaves the source in place', () => {
+    setGroups('/eve/settings_Src', [mining])
+    copyGroups('/eve/settings_Src', '/eve/settings_Copy')
+    expect(getGroups('/eve/settings_Src')).toEqual([mining])
+    expect(getGroups('/eve/settings_Copy')).toEqual([mining])
   })
 })

@@ -84,6 +84,31 @@ describe('createBackup', () => {
   })
 })
 
+describe('createBackup with filenames (group backup)', () => {
+  it('copies only the listed files', async () => {
+    const backup = await createBackup(TEMP_PROFILE, 'Group', ['core_char_111.dat', 'core_user_333.dat'])
+    expect(backup.fileCount).toBe(2)
+    expect(await exists(join(backup.path, 'core_char_111.dat'))).toBe(true)
+    expect(await exists(join(backup.path, 'core_char_222.dat'))).toBe(false)
+  })
+
+  it('drops files of former members when overwriting a backup', async () => {
+    await createBackup(TEMP_PROFILE, 'Group', ['core_char_111.dat', 'core_char_222.dat'])
+    const backup = await createBackup(TEMP_PROFILE, 'Group', ['core_char_111.dat'])
+    expect(await exists(join(backup.path, 'core_char_111.dat'))).toBe(true)
+    expect(await exists(join(backup.path, 'core_char_222.dat'))).toBe(false)
+  })
+
+  it('restoring leaves characters outside the group untouched', async () => {
+    const backup = await createBackup(TEMP_PROFILE, 'Group', ['core_char_111.dat'])
+    await writeFile(join(TEMP_PROFILE, 'core_char_111.dat'), datContent('NEW_111'))
+    await writeFile(join(TEMP_PROFILE, 'core_char_222.dat'), datContent('NEW_222'))
+    await restoreBackup(TEMP_PROFILE, backup.path)
+    expect(await readFile(join(TEMP_PROFILE, 'core_char_111.dat'))).toEqual(datContent('char_111'))
+    expect(await readFile(join(TEMP_PROFILE, 'core_char_222.dat'))).toEqual(datContent('NEW_222'))
+  })
+})
+
 describe('deleteBackup', () => {
   it('removes the backup folder', async () => {
     const backup = await createBackup(TEMP_PROFILE, 'ToDelete')

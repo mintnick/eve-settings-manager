@@ -1,8 +1,8 @@
 import { ipcMain, shell } from 'electron'
 import { findEveFolder, openFolderDialog, resolveGameFolder } from './folder.js'
 import { detectServers, getServerStatus, inferEsiServer } from './server.js'
-import type { EsiServer } from './types.js'
-import { listProfiles, createProfile, renameProfile, duplicateProfile, deleteProfile } from './profile.js'
+import type { EsiServer, Group } from './types.js'
+import { profileDir, listProfiles, createProfile, renameProfile, duplicateProfile, deleteProfile } from './profile.js'
 import { listSettings, resolveCharNames, copySettings } from './settings.js'
 import { createBackup, createFileBackup, listBackups, restoreBackup, restoreFileBackup, deleteBackup, deleteFileBackup } from './backup.js'
 import {
@@ -13,6 +13,8 @@ import {
   getCustomEveFolder, setCustomEveFolder,
   getLanguage, setLanguage,
   getTheme, setTheme,
+  getTopBar, setTopBar,
+  getGroups, setGroups, moveGroups, copyGroups,
 } from './store.js'
 
 export function registerIpcHandlers(): void {
@@ -31,17 +33,32 @@ export function registerIpcHandlers(): void {
 
   // ── Profile ────────────────────────────────────────────────────────────────
   ipcMain.handle('profile:list', (_e, serverPath: string) => listProfiles(serverPath))
-  ipcMain.handle('profile:create', (_e, serverPath: string, name: string) => createProfile(serverPath, name))
-  ipcMain.handle('profile:rename', (_e, serverPath: string, oldName: string, newName: string) => renameProfile(serverPath, oldName, newName))
-  ipcMain.handle('profile:duplicate', (_e, serverPath: string, sourceName: string, newName: string) => duplicateProfile(serverPath, sourceName, newName))
-  ipcMain.handle('profile:delete', (_e, serverPath: string, name: string) => deleteProfile(serverPath, name))
+  ipcMain.handle('profile:create', async (_e, serverPath: string, name: string) => {
+    const profile = await createProfile(serverPath, name)
+    // Drop leftovers from a same-named profile that was deleted outside the app
+    setGroups(profile.path, [])
+    return profile
+  })
+  ipcMain.handle('profile:rename', async (_e, serverPath: string, oldName: string, newName: string) => {
+    await renameProfile(serverPath, oldName, newName)
+    moveGroups(profileDir(serverPath, oldName), profileDir(serverPath, newName))
+  })
+  ipcMain.handle('profile:duplicate', async (_e, serverPath: string, sourceName: string, newName: string) => {
+    const profile = await duplicateProfile(serverPath, sourceName, newName)
+    copyGroups(profileDir(serverPath, sourceName), profile.path)
+    return profile
+  })
+  ipcMain.handle('profile:delete', async (_e, serverPath: string, name: string) => {
+    await deleteProfile(serverPath, name)
+    setGroups(profileDir(serverPath, name), [])
+  })
 
   // ── Settings ───────────────────────────────────────────────────────────────
   ipcMain.handle('settings:list', (_e, profilePath: string) => listSettings(profilePath))
   ipcMain.handle('settings:resolve-names', (_e, ids: string[], server: EsiServer) => resolveCharNames(ids, server))
   ipcMain.handle('settings:copy', (_e, srcPath: string, destPaths: string[]) => copySettings(srcPath, destPaths))
   // ── Backup ─────────────────────────────────────────────────────────────────
-  ipcMain.handle('backup:create', (_e, profilePath: string, name: string) => createBackup(profilePath, name))
+  ipcMain.handle('backup:create', (_e, profilePath: string, name: string, filenames?: string[]) => createBackup(profilePath, name, filenames))
   ipcMain.handle('backup:create-file', (_e, profilePath: string, sourcePath: string, name: string, displayName?: string) => createFileBackup(profilePath, sourcePath, name, displayName))
   ipcMain.handle('backup:list', () => listBackups())
   ipcMain.handle('backup:restore', (_e, profilePath: string, backupPath: string) => restoreBackup(profilePath, backupPath))
@@ -65,4 +82,8 @@ export function registerIpcHandlers(): void {
   ipcMain.handle('store:set-language', (_e, lang: string) => setLanguage(lang))
   ipcMain.handle('store:get-theme', () => getTheme())
   ipcMain.handle('store:set-theme', (_e, theme: string) => setTheme(theme))
+  ipcMain.handle('store:get-top-bar', () => getTopBar())
+  ipcMain.handle('store:set-top-bar', (_e, state: string) => setTopBar(state))
+  ipcMain.handle('store:get-groups', (_e, profilePath: string) => getGroups(profilePath))
+  ipcMain.handle('store:set-groups', (_e, profilePath: string, groups: Group[]) => setGroups(profilePath, groups))
 }

@@ -1,4 +1,5 @@
 import ElectronStore from 'electron-store'
+import type { Group } from './types.js'
 
 interface StoreSchema {
   descriptions: Record<string, string>   // filename → user label
@@ -9,6 +10,8 @@ interface StoreSchema {
   customEveFolder: string                // user-selected EVE folder override
   language: string
   theme: string
+  groups: Record<string, Group[]>        // profile path → groups
+  topBar: string                         // 'expanded' | 'collapsed' | '' (user hasn't chosen)
 }
 
 const defaults: StoreSchema = {
@@ -20,6 +23,8 @@ const defaults: StoreSchema = {
   customEveFolder: '',
   language: 'en',
   theme: '',
+  groups: {},
+  topBar: '',
 }
 
 let _store: ElectronStore<StoreSchema> | null = null
@@ -110,4 +115,37 @@ export function getTheme(): string {
 
 export function setTheme(theme: string): void {
   store().set('theme', theme)
+}
+
+export function getTopBar(): string {
+  return store().get('topBar')
+}
+
+export function setTopBar(state: string): void {
+  store().set('topBar', state)
+}
+
+// ── Groups ────────────────────────────────────────────────────────────────────
+
+export function getGroups(profilePath: string): Group[] {
+  return store().get('groups')[profilePath] ?? []
+}
+
+export function setGroups(profilePath: string, groups: Group[]): void {
+  const all = { ...store().get('groups') }
+  if (groups.length) all[profilePath] = groups
+  else delete all[profilePath]
+  store().set('groups', all)
+}
+
+/** Keeps groups attached to a profile when its folder is renamed. */
+export function moveGroups(fromPath: string, toPath: string): void {
+  if (fromPath === toPath) return
+  const groups = getGroups(fromPath)
+  setGroups(fromPath, [])
+  setGroups(toPath, groups)
+}
+
+export function copyGroups(fromPath: string, toPath: string): void {
+  setGroups(toPath, getGroups(fromPath))
 }

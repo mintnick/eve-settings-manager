@@ -28,6 +28,14 @@ export interface UserFile {
 
 export type SettingsFile = CharFile | UserFile
 
+// A named set of characters/accounts inside one profile. Members are filenames
+// (core_char_<id>.dat / core_user_<id>.dat); a file may belong to several groups.
+export interface Group {
+  id: string
+  name: string
+  members: string[]
+}
+
 export interface Backup {
   type: 'folder' | 'file'
   name: string

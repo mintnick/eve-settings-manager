@@ -13,7 +13,7 @@ The app is feature-complete and actively maintained on `main`.
 ```bash
 pnpm dev          # Start dev server + Electron (hot reload)
 pnpm build        # Type-check, build renderer + electron, package with electron-builder
-pnpm test         # Run all automated tests (Vitest, 72 tests across 6 IPC test files)
+pnpm test         # Run all automated tests (Vitest, IPC handlers, group store, locale completeness)
 pnpm reset-fixtures  # Reset test fixture files to a clean state
 ```
 
@@ -67,6 +67,8 @@ All packages are in `devDependencies`. There are no runtime `dependencies`.
 **ESI servers:** Only TQ, Serenity, and Infinity have public ESI endpoints. Singularity's datasource was removed by CCP in January 2020. Thunderdome (folder keyword: `buckshot`) and Duality have no ESI. All non-ESI servers map to `EsiServer = 'other'` and skip ESI calls.
 
 **Default server selection:** App defaults to TQ-like servers (name contains "tranquil"). Last-selected server saved via `store:set-last-server`.
+
+**Groups:** Named sets of characters/accounts *inside one profile*, stored in electron-store as `groups` (keyed by profile path; members are filenames, and a file may be in several groups). The `profile:*` IPC handlers move/copy/delete groups along with the profile. What the tables show is also the scope of a sync: "All" = whole profile, a group = its members. A group backup is a normal folder backup limited to the members' files.
 
 **Font size:** Overridden via JS after mount (`document.documentElement.style.setProperty`) because Element Plus CSS loads after `style.css` and would override `:root` declarations.
 

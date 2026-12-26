@@ -17,10 +17,10 @@ export const useBackupStore = defineStore('backup', () => {
     }
   }
 
-  async function createBackup(name: string) {
+  async function createBackup(name: string, filenames?: string[]) {
     const profileStore = useProfileStore()
     if (!profileStore.activeProfile) return
-    await window.ipcRenderer.invoke('backup:create', profileStore.activeProfile.path, name)
+    await window.ipcRenderer.invoke('backup:create', profileStore.activeProfile.path, name, filenames)
     await loadBackups()
   }
 
