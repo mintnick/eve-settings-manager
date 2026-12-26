@@ -2,12 +2,23 @@ name: Build
 
 on:
   pull_request:
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
   push:
     branches:
       - main
     tags:
       - 'v*'
+    paths-ignore: # not applied to tags
+      - '**.md'
+      - 'docs/**'
   workflow_dispatch:
+
+# A newer push replaces the run in progress, except for releases
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
 
 defaults:
   run:

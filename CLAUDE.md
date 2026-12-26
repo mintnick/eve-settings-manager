@@ -57,7 +57,7 @@ All packages are in `devDependencies`. There are no runtime `dependencies`.
 
 ## Key Technical Decisions
 
-**CI:** `.github/workflows/build.yml` runs on PRs, `main` and `v*` tags for macOS, Windows and Linux: tests, build, then a smoke test on the final `.exe` / `.AppImage` / `.app` (screenshots are uploaded). Only tags publish a release.
+**CI:** `.github/workflows/build.yml` runs on PRs, `main` and `v*` tags for macOS, Windows and Linux: tests, build, then a smoke test on the final `.exe` / `.AppImage` / `.app` (screenshots are uploaded). Only tags publish a release. Changes to docs alone are skipped.
 
 **HTTP in main process:** All HTTP calls use `node:https` directly (see `electron/main/ipc/http.ts`). Avoids Chromium's network stack which can crash during GPU init on some machines.
 
