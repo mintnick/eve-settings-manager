@@ -1,20 +1,23 @@
-// Starts the packaged app with throwaway data and walks through the main features,
+// Starts the app users download with throwaway data and walks through the main features,
 // checking the files on disk after each step. Screenshots go to smoke-screenshots/.
 //
-//   pnpm exec vite build && pnpm exec electron-builder --dir && pnpm smoke
+//   pnpm build && pnpm smoke
 
-import { _electron } from 'playwright-core'
+import { chromium } from 'playwright-core'
 import assert from 'node:assert/strict'
+import { execFileSync, spawn } from 'node:child_process'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { createServer } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
 const { version } = JSON.parse(readFileSync('package.json', 'utf8'))
 const release = join('release', version)
 const executablePath = {
+  // The .dmg contains this same .app
   darwin: join(release, `mac${process.arch === 'arm64' ? '-arm64' : ''}`, 'EVE Settings Manager.app', 'Contents', 'MacOS', 'EVE Settings Manager'),
-  win32: join(release, 'win-unpacked', 'EVE Settings Manager.exe'),
-  linux: join(release, 'linux-unpacked', 'eve-settings-manager'),
+  win32: join(release, `EVE Settings Manager-${version}.exe`),
+  linux: join(release, `EVE Settings Manager-${version}.AppImage`),
 }[process.platform]
 
 // ── Test data ─────────────────────────────────────────────────────────────────
@@ -43,15 +46,49 @@ mkdirSync(shots)
 const pageErrors = []
 let app, page
 
-async function start() {
-  app = await _electron.launch({
-    executablePath,
-    // CI's Linux machines don't allow Chromium's sandbox
-    args: [`--user-data-dir=${userData}`, ...(process.platform === 'linux' ? ['--no-sandbox'] : [])],
+function freePort() {
+  return new Promise(resolve => {
+    const s = createServer().listen(0, '127.0.0.1', () => {
+      const { port } = s.address()
+      s.close(() => resolve(port))
+    })
   })
-  page = await app.firstWindow()
+}
+
+// The .exe and .AppImage unpack themselves and start the real app as another process,
+// so connect to its debugging port instead of launching it through Playwright
+async function start() {
+  const port = await freePort()
+  const args = [`--user-data-dir=${userData}`, `--remote-debugging-port=${port}`]
+  if (process.platform === 'linux') args.push('--no-sandbox') // not allowed on CI machines
+  app = spawn(executablePath, args, {
+    stdio: 'ignore',
+    detached: process.platform !== 'win32', // own process group, so stop() reaches every process
+    env: { ...process.env, APPIMAGE_EXTRACT_AND_RUN: '1' }, // CI machines have no FUSE
+  })
+  app.on('error', e => console.error(e))
+  let browser
+  await until(async () => {
+    browser ??= await chromium.connectOverCDP(`http://127.0.0.1:${port}`).catch(() => undefined)
+    page = browser?.contexts()[0]?.pages()[0]
+    return !!page
+  }, 'the app window', 60)
   page.setDefaultTimeout(15_000)
   page.on('pageerror', e => pageErrors.push(e))
+}
+
+/** Closes the window like a user would. Quitting follows from that, except on macOS. */
+async function stop() {
+  await page.close()
+  if (process.platform === 'darwin') return kill()
+  await until(() => app.exitCode !== null, 'the app to quit', 30)
+}
+
+async function kill() {
+  if (!app || app.exitCode !== null || app.signalCode !== null) return
+  if (process.platform === 'win32') execFileSync('taskkill', ['/pid', String(app.pid), '/t', '/f'])
+  else process.kill(-app.pid)
+  await until(() => app.exitCode !== null || app.signalCode !== null, 'the app to stop')
 }
 
 const button = name => page.getByRole('button', { name, exact: true })
@@ -60,8 +97,8 @@ const groupTab = name => page.locator('.group-tabs-row').getByRole('tab', { name
 const profileTab = name => page.locator('.profile-tabs-row').first().getByRole('tab', { name, exact: true })
 const rows = () => page.locator('.settings-table .el-table__body .el-table__row')
 
-async function until(check, what) {
-  for (let i = 0; i < 100; i++) {
+async function until(check, what, seconds = 10) {
+  for (const end = Date.now() + seconds * 1000; Date.now() < end;) {
     if (await check()) return
     await new Promise(r => setTimeout(r, 100))
   }
@@ -154,12 +191,13 @@ try {
   })
 
   await step('restart keeps groups', async () => {
-    await app.close()
+    await stop()
     await start()
     await groupTab(GROUP).click()
     await rowCount(MEMBERS.length)
   })
 
+  await stop()
   assert.deepEqual(pageErrors, [], 'errors in the page')
   console.log('Smoke test passed')
 } catch (e) {
@@ -167,6 +205,7 @@ try {
   console.error(e)
   process.exitCode = 1
 } finally {
-  await app?.close().catch(() => {})
+  await kill().catch(e => console.error(e))
   rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 })
 }
+process.exit() // the debugging connection would keep Node running

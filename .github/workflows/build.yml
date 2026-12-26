@@ -52,9 +52,9 @@ jobs:
       - name: Build app
         run: |
           pnpm vite build
-          pnpm electron-builder --dir --publish never
+          pnpm electron-builder --publish never
 
-      # Runs the built app itself, before anything is published
+      # Runs the file users download, before anything is published
       - name: Smoke test
         run: ${{ runner.os == 'Linux' && 'xvfb-run -a' || '' }} pnpm smoke
 
@@ -66,10 +66,11 @@ jobs:
           path: smoke-screenshots
           if-no-files-found: ignore
 
-      - name: Package
+      - name: Publish
+        if: ${{ startsWith(github.ref, 'refs/tags/') }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: pnpm electron-builder --publish ${{ startsWith(github.ref, 'refs/tags/') && 'always' || 'never' }}
+        run: pnpm electron-builder --publish always
 
       - name: Upload artifact
         if: ${{ !startsWith(github.ref, 'refs/tags/') }}
