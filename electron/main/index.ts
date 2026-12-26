@@ -53,13 +53,17 @@ const preload = path.join(__dirname, '../preload/index.mjs')
 const indexHtml = path.join(RENDERER_DIST, 'index.html')
 
 interface WindowBounds { x: number; y: number; width: number; height: number }
+const DEFAULT_SIZE = { width: 1280, height: 780 }
 const windowStore = new ElectronStore<{ bounds: WindowBounds }>({
   name: 'window-state',
-  defaults: { bounds: { x: 0, y: 0, width: 1280, height: 780 } },
+  defaults: { bounds: { x: 0, y: 0, ...DEFAULT_SIZE } },
 })
 
 async function createWindow() {
-  const bounds = windowStore.get('bounds')
+  const saved = windowStore.get('bounds')
+  // 1050×660 was the default on macOS and Linux up to 2.0.7, and is too narrow for the
+  // current layout. Leaving out the position centers the window, so it stays on screen.
+  const bounds = saved.width === 1050 && saved.height === 660 ? DEFAULT_SIZE : saved
 
   win = new BrowserWindow({
     ...bounds,
