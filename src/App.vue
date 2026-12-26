@@ -59,10 +59,7 @@ async function selectFolder() {
   }
 }
 
-watch(() => serverStore.activeServer, async (server) => {
-  await profileStore.loadProfiles()
-  if (server) await serverStore.refreshStatus()
-})
+watch(() => serverStore.activeServer, () => profileStore.loadProfiles())
 
 watch(() => profileStore.activeProfile, async () => {
   await Promise.all([settingsStore.loadSettings(), groupStore.loadGroups()])

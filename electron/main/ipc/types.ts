@@ -47,9 +47,4 @@ export interface Backup {
   groupName?: string // set on group backups: restoring brings this group back
 }
 
-export interface ServerStatus {
-  online: boolean
-  error?: string
-}
-
 export type EsiServer = 'tq' | 'serenity' | 'infinity' | 'other'

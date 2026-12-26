@@ -1,6 +1,6 @@
 import { ipcMain, shell } from 'electron'
 import { findEveFolder, openFolderDialog, resolveGameFolder } from './folder.js'
-import { detectServers, getServerStatus, inferEsiServer } from './server.js'
+import { detectServers, inferEsiServer } from './server.js'
 import type { EsiServer, Group } from './types.js'
 import { profileDir, listProfiles, createProfile, renameProfile, duplicateProfile, deleteProfile } from './profile.js'
 import { listSettings, resolveCharNames, copySettings } from './settings.js'
@@ -29,7 +29,6 @@ export function registerIpcHandlers(): void {
   // ── Server ─────────────────────────────────────────────────────────────────
   ipcMain.handle('server:detect', (_e, eveFolder: string) => detectServers(eveFolder))
   ipcMain.handle('server:infer-esi', (_e, serverDirName: string) => inferEsiServer(serverDirName))
-  ipcMain.handle('server:status', (_e, server: EsiServer) => getServerStatus(server))
 
   // ── Profile ────────────────────────────────────────────────────────────────
   ipcMain.handle('profile:list', (_e, serverPath: string) => listProfiles(serverPath))
