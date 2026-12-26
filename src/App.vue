@@ -1164,7 +1164,7 @@ html, body, #app {
 .profile-tab-btn {
   display: flex;
   flex-shrink: 0;
-  margin-left: 10px;
+  margin-left: 36px; /* + 4px padding = the 40px gap between tabs */
   padding: 4px;
   border: 0;
   border-radius: 4px;
