@@ -10,7 +10,7 @@ export default {
   sidebar: {
     servers: 'Servidores',
     backups: 'Backups',
-    setFolder: 'Selecionar pasta manualmente',
+    setFolder: 'Escolher pasta',
     defaultPath: 'Caminho padrão',
     folderTip: 'Selecione a pasta de configurações do EVE (ex.: CCP/EVE) ou acesse diretamente uma pasta de servidor (ex.: c_tranquility)',
     noBackups: 'Nenhum backup ainda',
@@ -80,7 +80,7 @@ export default {
   },
   info: {
     folderHeading: 'Pasta de configurações',
-    folderDesc: 'O app procura automaticamente a pasta de configurações do EVE ao iniciar. Se não for encontrada, use o botão «Selecionar pasta manualmente».',
+    folderDesc: 'O app procura automaticamente a pasta de configurações do EVE ao iniciar. Se não for encontrada, use o botão «Escolher pasta».',
     folderDefaultPaths: 'Caminhos padrão:',
     folderTip: 'Dica: você pode selecionar a pasta raiz CCP/EVE ou navegar diretamente para uma subpasta de servidor (ex.: c_tranquility).',
     dataHeading: 'Dados locais',

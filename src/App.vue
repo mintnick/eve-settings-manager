@@ -144,7 +144,8 @@ function openGroupBackupDialog() {
   const group = groupStore.activeGroup
   if (!group) return
   // The name becomes a folder name, so replace characters that aren't allowed in one
-  backupName.value = `${group.name.replace(/[\\/:*?"<>|]/g, '_')} ${formatDateOnly(Date.now())}`
+  const profile = profileStore.activeProfile?.name ?? ''
+  backupName.value = `${profile} - ${group.name.replace(/[\\/:*?"<>|]/g, '_')} ${formatDateOnly(Date.now())}`
   backupGroup.value = group
   backupDialog.value = true
 }
@@ -559,14 +560,16 @@ async function setLanguage(lang: string) {
             :key="backup.name"
             class="sidebar-item backup-item"
           >
-            <el-icon class="sidebar-item-icon">
-              <Document v-if="backup.type === 'file'" />
-              <Files v-else />
-            </el-icon>
-            <div class="backup-item-text">
+            <div class="backup-title" :title="backupDisplayName(backup)">
+              <el-icon class="sidebar-item-icon">
+                <Document v-if="backup.type === 'file'" />
+                <Files v-else />
+              </el-icon>
               <span class="backup-name">{{ backupDisplayName(backup) }}</span>
-              <span class="backup-meta">{{ formatDateOnly(backup.createdAt) }}</span>
-              <span class="backup-meta">{{ backup.type === 'file' ? t('sidebar.singleFile') : t('sidebar.files', { n: backup.fileCount }) }}</span>
+            </div>
+            <div class="backup-meta">
+              <div>{{ formatDateOnly(backup.createdAt) }}</div>
+              <div>{{ backup.type === 'file' ? t('sidebar.singleFile') : t('sidebar.files', { n: backup.fileCount }) }}</div>
             </div>
             <el-tooltip :content="t('sidebar.showInFolder')" :hide-after="0" placement="top">
               <el-icon class="backup-action-btn backup-reveal-btn" @click.stop="revealBackup(backup.path)">
@@ -623,8 +626,7 @@ async function setLanguage(lang: string) {
         >
           <span class="top-bar-slim-profile">{{ profileStore.activeProfile?.name }}</span>
           <el-icon><ArrowRight /></el-icon>
-          <span v-if="groupStore.activeGroup" class="group-dot" :style="{ background: groupStore.activeGroup.color }" />
-          <span class="top-bar-slim-group">{{ groupStore.activeGroup?.name ?? t('group.all') }}</span>
+          <span class="group-name" :style="{ '--name-color': groupStore.activeGroup?.color }">{{ groupStore.activeGroup?.name ?? t('group.all') }}</span>
           <span class="top-bar-slim-hint">{{ t('group.barLabel') }} <el-icon><ArrowDown /></el-icon></span>
         </button>
 
@@ -660,7 +662,7 @@ async function setLanguage(lang: string) {
           </div>
 
           <!-- Group tabs -->
-          <div v-if="profileStore.activeProfile" class="profile-tabs-row group-tabs-row">
+          <div v-if="profileStore.activeProfile" class="profile-tabs-row group-tabs-row" :style="{ '--active-group-color': groupStore.activeGroup?.color }">
             <span class="profile-tabs-label">{{ t('group.label') }}</span>
             <el-tabs
               :model-value="groupTab"
@@ -669,7 +671,7 @@ async function setLanguage(lang: string) {
             >
               <el-tab-pane :label="t('group.all')" :name="ALL_TAB" />
               <el-tab-pane v-for="g in groupStore.groups" :key="g.id" :name="g.id">
-                <template #label><span class="group-dot" :style="{ background: g.color }" />{{ g.name }}</template>
+                <template #label><span class="group-name" :style="{ '--name-color': g.color }">{{ g.name }}</span></template>
               </el-tab-pane>
             </el-tabs>
             <el-tooltip :content="t('group.create')" :hide-after="0" placement="top">
@@ -680,12 +682,12 @@ async function setLanguage(lang: string) {
           </div>
 
           <!-- Actions for whatever is selected above: one group, or the profile itself -->
-          <div v-if="groupStore.activeGroup" class="scope-actions group-actions">
+          <div v-if="groupStore.activeGroup" class="scope-actions">
             <GroupColorPicker :color="groupStore.activeGroup.color ?? ''" @select="groupStore.setColor(groupStore.activeGroup.id, $event)" />
             <el-button @click="groupDialog?.open('add')"><el-icon class="mr-1"><User /></el-icon>{{ t('group.addMembers') }}</el-button>
             <el-button :disabled="!visibleCharFiles.length && !visibleUserFiles.length" @click="openGroupBackupDialog()"><el-icon class="mr-1"><CopyDocument /></el-icon>{{ t('group.backup') }}</el-button>
             <el-button @click="groupDialog?.open('rename')"><el-icon class="mr-1"><EditPen /></el-icon>{{ t('group.rename') }}</el-button>
-            <el-button class="scope-neutral" @click="confirmDisbandGroup()"><el-icon class="mr-1"><Close /></el-icon>{{ t('group.disband') }}</el-button>
+            <el-button @click="confirmDisbandGroup()"><el-icon class="mr-1"><Close /></el-icon>{{ t('group.disband') }}</el-button>
           </div>
           <div v-else-if="profileStore.activeProfile" class="scope-actions">
             <el-button @click="openBackupDialog()"><el-icon class="mr-1"><CopyDocument /></el-icon>{{ t('actions.backup') }}</el-button>
@@ -1005,7 +1007,7 @@ html, body, #app {
 
 /* Sidebar */
 .sidebar {
-  width: 240px;
+  width: 184px;
   flex-shrink: 0;
   border-right: 1px solid var(--el-border-color);
   overflow-y: auto;
@@ -1017,7 +1019,7 @@ html, body, #app {
 }
 .sidebar-lang {
   margin-top: auto;
-  padding: 6px 10px;
+  padding: 6px 8px;
   border-top: 1px solid var(--el-border-color-lighter);
   display: flex;
   align-items: center;
@@ -1054,7 +1056,7 @@ html, body, #app {
 }
 .sidebar-item:hover { background: var(--el-fill-color-light); }
 .sidebar-item.active { background: var(--el-color-primary-light-9); color: var(--el-color-primary); }
-.sidebar-folder-btn-wrap { padding: 6px 10px; display: flex; flex-direction: column; gap: 6px; }
+.sidebar-folder-btn-wrap { padding: 6px 4px; display: flex; flex-direction: column; gap: 6px; }
 .sidebar-folder-btn {
   width: 100%;
   height: 32px;
@@ -1079,9 +1081,12 @@ html, body, #app {
 .sidebar-empty { color: var(--el-text-color-placeholder); font-size: 14px; cursor: default; }
 .sidebar-empty:hover { background: none; }
 .sidebar-divider { margin: 8px 0; border-top: 1px solid var(--el-border-color-lighter); }
-.backup-item { align-items: flex-start; }
+.backup-item { flex-wrap: wrap; gap: 2px 8px; padding: 7px 6px; cursor: default; }
+.backup-title { display: flex; align-items: flex-start; gap: 5px; width: 100%; }
+.backup-title .sidebar-item-icon { flex-shrink: 0; font-size: 16px; margin-top: 2px; }
 .backup-action-btn {
   align-self: flex-end;
+  margin-bottom: 1px;
   flex-shrink: 0;
   cursor: pointer;
   font-size: 18px !important;
@@ -1089,9 +1094,17 @@ html, body, #app {
 .backup-reveal-btn { color: var(--el-color-primary) !important; }
 .backup-restore-btn { color: #4caf6e !important; }
 .backup-delete-btn { color: var(--el-color-danger) !important; }
-.backup-item-text { display: flex; flex-direction: column; flex: 1; min-width: 0; }
-.backup-name { font-size: 14px; line-height: 1.4; }
-.backup-meta { font-size: 13px; color: var(--el-text-color-placeholder); }
+.backup-name {
+  min-width: 0;
+  font-size: 14px;
+  line-height: 1.4;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.backup-meta { flex: 1; min-width: 0; font-size: 12px; line-height: 1.4; color: var(--el-text-color-placeholder); }
 
 /* Right panel */
 .right-panel {
@@ -1142,19 +1155,13 @@ html, body, #app {
 .top-bar-fold { margin-left: auto; }
 
 /* EVE's own tag colors: alliance blue for profiles, corporation green for groups.
-   The -fill values are the exact in-game ones; on dark they are too dim for text. */
-:root {
-  --profile-fill: #042274;
-  --group-fill: #147614;
-  --danger-fill: #940604;
-  --profile-color: #7596f0;
-  --group-color: #4fbf4f;
-}
-html:not(.dark) { --profile-color: var(--profile-fill); --group-color: var(--group-fill); }
+   Light mode has the exact in-game values; they are too dim for text on dark. */
+:root { --profile-color: #7596f0; --group-color: #4fbf4f; }
+html:not(.dark) { --profile-color: #042274; --group-color: #147614; }
 .profile-tabs-row .profile-tabs { --el-color-primary: var(--profile-color); }
-.group-dot { display: inline-block; flex-shrink: 0; width: 9px; height: 9px; margin-right: 6px; border-radius: 50%; }
-.top-bar-slim .group-dot { margin-right: 0; }
-.profile-tabs-row.group-tabs-row .profile-tabs { --el-color-primary: var(--group-color); }
+/* Mixed with the text color so every preset stays readable in both themes */
+.group-name { color: color-mix(in srgb, var(--name-color, var(--group-color)) 80%, var(--el-text-color-primary)); }
+.profile-tabs-row.group-tabs-row .profile-tabs { --el-color-primary: var(--active-group-color, var(--group-color)); }
 
 .top-bar-slim {
   flex-shrink: 0;
@@ -1174,7 +1181,6 @@ html:not(.dark) { --profile-color: var(--profile-fill); --group-color: var(--gro
 }
 .top-bar-slim:hover { background: var(--el-fill-color-light); }
 .top-bar-slim-profile { color: var(--profile-color); }
-.top-bar-slim-group { color: var(--group-color); }
 .top-bar-slim-hint { margin-left: auto; display: flex; align-items: center; gap: 4px; }
 
 .scope-actions {
@@ -1186,22 +1192,15 @@ html:not(.dark) { --profile-color: var(--profile-fill); --group-color: var(--gro
   padding: 8px 12px;
   border-bottom: 1px solid var(--el-border-color);
 }
-.group-actions { --scope-fill: var(--group-fill); }
-.scope-actions .el-button {
-  --fill: var(--scope-fill, var(--profile-fill));
-  height: 30px;
-  margin-left: 0;
-  padding: 0 12px;
-  font-size: 13px;
-  color: #fff;
-  background: var(--fill);
-  border-color: color-mix(in srgb, var(--fill) 75%, #fff);
+.scope-actions .el-button { height: 34px; margin-left: 0; padding: 0 12px; font-size: 15px; }
+.scope-actions .scope-danger {
+  --el-button-text-color: var(--el-color-danger);
+  --el-button-hover-text-color: var(--el-color-danger);
+  --el-button-hover-border-color: var(--el-color-danger);
+  --el-button-hover-bg-color: var(--el-color-danger-light-9);
+  --el-button-active-text-color: var(--el-color-danger);
+  --el-button-active-border-color: var(--el-color-danger);
 }
-.scope-actions .el-button:hover { background: color-mix(in srgb, var(--fill) 80%, #fff); }
-.scope-actions .el-button:active { background: var(--fill); }
-.scope-actions .el-button.is-disabled { opacity: 0.45; background: var(--fill); }
-.scope-actions .scope-danger { --fill: var(--danger-fill); }
-.scope-actions .scope-neutral { --fill: #55585e; }
 .profile-name-error { font-size: 12px; color: var(--el-color-danger); margin-top: 6px; }
 
 /* Tables */

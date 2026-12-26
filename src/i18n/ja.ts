@@ -10,7 +10,7 @@ export default {
   sidebar: {
     servers: 'サーバー',
     backups: 'バックアップ',
-    setFolder: 'フォルダーを手動選択',
+    setFolder: 'フォルダー選択',
     defaultPath: 'デフォルトパス',
     folderTip: 'EVE 設定フォルダー（例：CCP/EVE）を選択するか、サーバーフォルダー（例：c_tranquility）を直接指定してください',
     noBackups: 'バックアップなし',
@@ -81,7 +81,7 @@ export default {
   },
   info: {
     folderHeading: '設定フォルダー',
-    folderDesc: 'アプリは起動時に EVE 設定フォルダーを自動的に検索します。見つからない場合は「フォルダーを手動選択」ボタンを使用してください。',
+    folderDesc: 'アプリは起動時に EVE 設定フォルダーを自動的に検索します。見つからない場合は「フォルダー選択」ボタンを使用してください。',
     folderDefaultPaths: 'デフォルトのパス：',
     folderTip: 'ヒント：最上位の CCP/EVE フォルダーを選択するか、サーバーサブフォルダー（例：c_tranquility）に直接移動できます。',
     dataHeading: 'ローカルデータ',

@@ -10,7 +10,7 @@ export default {
   sidebar: {
     servers: 'Servidores',
     backups: 'Copias de seguridad',
-    setFolder: 'Seleccionar carpeta manualmente',
+    setFolder: 'Elegir carpeta',
     defaultPath: 'Ruta predeterminada',
     folderTip: 'Seleccione su carpeta de configuración de EVE (p. ej., CCP/EVE) o acceda directamente a una carpeta de servidor (p. ej., c_tranquility)',
     noBackups: 'Sin copias de seguridad',
@@ -80,7 +80,7 @@ export default {
   },
   info: {
     folderHeading: 'Carpeta de configuración',
-    folderDesc: 'La app busca automáticamente tu carpeta de configuración de EVE al iniciar. Si no la encuentra, usa el botón «Seleccionar carpeta manualmente».',
+    folderDesc: 'La app busca automáticamente tu carpeta de configuración de EVE al iniciar. Si no la encuentra, usa el botón «Elegir carpeta».',
     folderDefaultPaths: 'Rutas predeterminadas:',
     folderTip: 'Consejo: puedes seleccionar la carpeta raíz CCP/EVE o navegar directamente a una subcarpeta de servidor (p. ej. c_tranquility).',
     dataHeading: 'Datos locales',

@@ -10,7 +10,7 @@ export default {
   sidebar: {
     servers: 'Servers',
     backups: 'Backups',
-    setFolder: 'Manually Select Folder',
+    setFolder: 'Choose Folder',
     defaultPath: 'Default Path',
     folderTip: 'Select your EVE settings folder (e.g. CCP/EVE), or navigate directly into a server folder (e.g. c_tranquility)',
     noBackups: 'No backups yet',
@@ -80,7 +80,7 @@ export default {
   },
   info: {
     folderHeading: 'Settings Folder',
-    folderDesc: 'The app looks for your EVE settings folder automatically on startup. If it\'s not found, use the Manually Select Folder button.',
+    folderDesc: 'The app looks for your EVE settings folder automatically on startup. If it\'s not found, use the Choose Folder button.',
     folderDefaultPaths: 'Default paths:',
     folderTip: 'Tip: you can select the top-level CCP/EVE folder or navigate directly into a server subfolder (e.g. c_tranquility).',
     dataHeading: 'Local Data',

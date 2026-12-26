@@ -10,7 +10,7 @@ export default {
   sidebar: {
     servers: '서버',
     backups: '백업',
-    setFolder: '폴더 수동 선택',
+    setFolder: '폴더 선택',
     defaultPath: '기본 경로',
     folderTip: 'EVE 설정 폴더(예: CCP/EVE)를 선택하거나 서버 폴더(예: c_tranquility)로 직접 이동하세요',
     noBackups: '백업 없음',
@@ -81,7 +81,7 @@ export default {
   },
   info: {
     folderHeading: '설정 폴더',
-    folderDesc: '앱이 시작 시 EVE 설정 폴더를 자동으로 찾습니다. 찾을 수 없는 경우 「폴더 수동 선택」 버튼을 사용하세요.',
+    folderDesc: '앱이 시작 시 EVE 설정 폴더를 자동으로 찾습니다. 찾을 수 없는 경우 「폴더 선택」 버튼을 사용하세요.',
     folderDefaultPaths: '기본 경로:',
     folderTip: '팁: 최상위 CCP/EVE 폴더를 선택하거나 서버 하위 폴더(예: c_tranquility)로 직접 이동할 수 있습니다.',
     dataHeading: '로컬 데이터',

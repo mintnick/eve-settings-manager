@@ -10,7 +10,7 @@ export default {
   sidebar: {
     servers: '服务器',
     backups: '备份',
-    setFolder: '手动选择文件夹',
+    setFolder: '选择文件夹',
     defaultPath: '默认路径',
     folderTip: '选择您的 EVE 设置文件夹（如 CCP/EVE），或直接进入服务器文件夹（如 c_tranquility）',
     noBackups: '暂无备份',
@@ -81,7 +81,7 @@ export default {
   },
   info: {
     folderHeading: '设置文件夹',
-    folderDesc: '应用会在启动时自动查找您的 EVE 设置文件夹。若未找到，请使用「手动选择文件夹」按钮。',
+    folderDesc: '应用会在启动时自动查找您的 EVE 设置文件夹。若未找到，请使用「选择文件夹」按钮。',
     folderDefaultPaths: '默认路径：',
     folderTip: '提示：可以选择顶层 CCP/EVE 文件夹，也可以直接进入服务器子文件夹（如 c_tranquility）。',
     dataHeading: '本地数据',

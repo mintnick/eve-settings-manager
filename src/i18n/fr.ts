@@ -10,7 +10,7 @@ export default {
   sidebar: {
     servers: 'Serveurs',
     backups: 'Sauvegardes',
-    setFolder: 'Sélectionner manuellement',
+    setFolder: 'Choisir un dossier',
     defaultPath: 'Chemin par défaut',
     folderTip: 'Sélectionnez votre dossier de paramètres EVE (ex. : CCP/EVE) ou accédez directement à un dossier serveur (ex. : c_tranquility)',
     noBackups: 'Aucune sauvegarde',
@@ -80,7 +80,7 @@ export default {
   },
   info: {
     folderHeading: 'Dossier des paramètres',
-    folderDesc: 'L\'application recherche automatiquement votre dossier de paramètres EVE au démarrage. S\'il n\'est pas trouvé, utilisez le bouton « Sélectionner manuellement le dossier ».',
+    folderDesc: 'L\'application recherche automatiquement votre dossier de paramètres EVE au démarrage. S\'il n\'est pas trouvé, utilisez le bouton « Choisir un dossier ».',
     folderDefaultPaths: 'Chemins par défaut :',
     folderTip: 'Conseil : vous pouvez sélectionner le dossier CCP/EVE racine ou naviguer directement dans un sous-dossier serveur (ex. c_tranquility).',
     dataHeading: 'Données locales',
