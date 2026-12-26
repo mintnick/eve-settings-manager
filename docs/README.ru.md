@@ -126,5 +126,13 @@ MIT — см. [LICENSE](../LICENSE).
 
 ## Благодарности
 
-- [@Bombe](https://github.com/Bombe) — за вклад в первую версию приложения.
-- [@VenomKnightS](https://github.com/VenomKnightS) — за идею групп персонажей, впервые реализованную в [eve-settings-manager-groups](https://github.com/VenomKnightS/eve-settings-manager-groups).
+<table>
+  <tr>
+    <td align="center"><a href="https://github.com/Bombe"><img src="https://github.com/Bombe.png?size=160" width="80" alt="Bombe" /><br /><b>@Bombe</b></a></td>
+    <td>за вклад в первую версию приложения.</td>
+  </tr>
+  <tr>
+    <td align="center"><a href="https://github.com/VenomKnightS"><img src="https://github.com/VenomKnightS.png?size=160" width="80" alt="VenomKnightS" /><br /><b>@VenomKnightS</b></a></td>
+    <td>за идею групп персонажей, впервые реализованную в <a href="https://github.com/VenomKnightS/eve-settings-manager-groups">eve-settings-manager-groups</a>.</td>
+  </tr>
+</table>

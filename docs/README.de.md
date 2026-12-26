@@ -126,5 +126,13 @@ MIT — siehe [LICENSE](../LICENSE).
 
 ## Danksagung
 
-- [@Bombe](https://github.com/Bombe) — für Beiträge zur ursprünglichen Version dieser App.
-- [@VenomKnightS](https://github.com/VenomKnightS) — für die Idee der Charaktergruppen, zuerst umgesetzt in [eve-settings-manager-groups](https://github.com/VenomKnightS/eve-settings-manager-groups).
+<table>
+  <tr>
+    <td align="center"><a href="https://github.com/Bombe"><img src="https://github.com/Bombe.png?size=160" width="80" alt="Bombe" /><br /><b>@Bombe</b></a></td>
+    <td>für Beiträge zur ursprünglichen Version dieser App.</td>
+  </tr>
+  <tr>
+    <td align="center"><a href="https://github.com/VenomKnightS"><img src="https://github.com/VenomKnightS.png?size=160" width="80" alt="VenomKnightS" /><br /><b>@VenomKnightS</b></a></td>
+    <td>für die Idee der Charaktergruppen, zuerst umgesetzt in <a href="https://github.com/VenomKnightS/eve-settings-manager-groups">eve-settings-manager-groups</a>.</td>
+  </tr>
+</table>

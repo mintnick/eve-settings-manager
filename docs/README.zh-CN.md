@@ -126,5 +126,13 @@ MIT — 详见 [LICENSE](../LICENSE)。
 
 ## 特别感谢
 
-- [@Bombe](https://github.com/Bombe)：为本应用的最初版本贡献了代码。
-- [@VenomKnightS](https://github.com/VenomKnightS)：提出了角色分组的想法，并最先在 [eve-settings-manager-groups](https://github.com/VenomKnightS/eve-settings-manager-groups) 中实现。
+<table>
+  <tr>
+    <td align="center"><a href="https://github.com/Bombe"><img src="https://github.com/Bombe.png?size=160" width="80" alt="Bombe" /><br /><b>@Bombe</b></a></td>
+    <td>为本应用的最初版本贡献了代码。</td>
+  </tr>
+  <tr>
+    <td align="center"><a href="https://github.com/VenomKnightS"><img src="https://github.com/VenomKnightS.png?size=160" width="80" alt="VenomKnightS" /><br /><b>@VenomKnightS</b></a></td>
+    <td>提出了角色分组的想法，并最先在 <a href="https://github.com/VenomKnightS/eve-settings-manager-groups">eve-settings-manager-groups</a> 中实现。</td>
+  </tr>
+</table>

@@ -126,5 +126,13 @@ MIT — 詳見 [LICENSE](../LICENSE)。
 
 ## 特別感謝
 
-- [@Bombe](https://github.com/Bombe)：為本應用程式的最初版本貢獻了程式碼。
-- [@VenomKnightS](https://github.com/VenomKnightS)：提出了角色群組的想法，並最先在 [eve-settings-manager-groups](https://github.com/VenomKnightS/eve-settings-manager-groups) 中實現。
+<table>
+  <tr>
+    <td align="center"><a href="https://github.com/Bombe"><img src="https://github.com/Bombe.png?size=160" width="80" alt="Bombe" /><br /><b>@Bombe</b></a></td>
+    <td>為本應用程式的最初版本貢獻了程式碼。</td>
+  </tr>
+  <tr>
+    <td align="center"><a href="https://github.com/VenomKnightS"><img src="https://github.com/VenomKnightS.png?size=160" width="80" alt="VenomKnightS" /><br /><b>@VenomKnightS</b></a></td>
+    <td>提出了角色群組的想法，並最先在 <a href="https://github.com/VenomKnightS/eve-settings-manager-groups">eve-settings-manager-groups</a> 中實現。</td>
+  </tr>
+</table>

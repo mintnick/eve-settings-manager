@@ -126,5 +126,13 @@ MIT — 자세한 내용은 [LICENSE](../LICENSE)를 참조하세요.
 
 ## 감사의 말
 
-- [@Bombe](https://github.com/Bombe) — 이 앱의 초기 버전에 기여해 주셨습니다.
-- [@VenomKnightS](https://github.com/VenomKnightS) — 캐릭터 그룹 아이디어를 제안하고 [eve-settings-manager-groups](https://github.com/VenomKnightS/eve-settings-manager-groups)에서 처음 구현해 주셨습니다.
+<table>
+  <tr>
+    <td align="center"><a href="https://github.com/Bombe"><img src="https://github.com/Bombe.png?size=160" width="80" alt="Bombe" /><br /><b>@Bombe</b></a></td>
+    <td>이 앱의 초기 버전에 기여해 주셨습니다.</td>
+  </tr>
+  <tr>
+    <td align="center"><a href="https://github.com/VenomKnightS"><img src="https://github.com/VenomKnightS.png?size=160" width="80" alt="VenomKnightS" /><br /><b>@VenomKnightS</b></a></td>
+    <td>캐릭터 그룹 아이디어를 제안하고 <a href="https://github.com/VenomKnightS/eve-settings-manager-groups">eve-settings-manager-groups</a>에서 처음 구현해 주셨습니다.</td>
+  </tr>
+</table>
