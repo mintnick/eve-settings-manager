@@ -28,7 +28,6 @@ vi.mock('electron-store', () => {
 // file — use distinct keys to avoid cross-test interference.
 import {
   getDescription, setDescription, deleteDescription,
-  getServerFolder, setServerFolder,
   getServerProfile, setServerProfile,
   getLastActiveServer, setLastActiveServer,
   getCustomEveFolder, setCustomEveFolder,
@@ -69,17 +68,6 @@ describe('description', () => {
 })
 
 // ── Per-server memory ─────────────────────────────────────────────────────────
-
-describe('serverFolder', () => {
-  it('returns undefined for unknown server', () => {
-    expect(getServerFolder('_unknown_server')).toBeUndefined()
-  })
-
-  it('round-trips a set path', () => {
-    setServerFolder('_tq', '/custom/eve/path')
-    expect(getServerFolder('_tq')).toBe('/custom/eve/path')
-  })
-})
 
 describe('serverProfile', () => {
   it('returns undefined for unknown server', () => {

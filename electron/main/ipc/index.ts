@@ -7,7 +7,6 @@ import { listSettings, resolveCharNames, copySettings } from './settings.js'
 import { createBackup, createFileBackup, listBackups, restoreBackup, restoreFileBackup, deleteBackup, deleteFileBackup } from './backup.js'
 import {
   getDescription, setDescription, deleteDescription,
-  getServerFolder, setServerFolder,
   getServerProfile, setServerProfile,
   getLastActiveServer, setLastActiveServer,
   getCustomEveFolder, setCustomEveFolder,
@@ -72,8 +71,6 @@ export function registerIpcHandlers(): void {
   ipcMain.handle('store:get-description', (_e, filename: string) => getDescription(filename))
   ipcMain.handle('store:set-description', (_e, filename: string, value: string) => setDescription(filename, value))
   ipcMain.handle('store:delete-description', (_e, filename: string) => deleteDescription(filename))
-  ipcMain.handle('store:get-server-folder', (_e, serverName: string) => getServerFolder(serverName))
-  ipcMain.handle('store:set-server-folder', (_e, serverName: string, path: string) => setServerFolder(serverName, path))
   ipcMain.handle('store:get-server-profile', (_e, serverName: string) => getServerProfile(serverName))
   ipcMain.handle('store:set-server-profile', (_e, serverName: string, profileName: string) => setServerProfile(serverName, profileName))
   ipcMain.handle('store:get-last-server', () => getLastActiveServer())

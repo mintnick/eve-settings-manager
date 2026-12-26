@@ -3,7 +3,6 @@ import type { Group } from './types.js'
 
 interface StoreSchema {
   descriptions: Record<string, string>   // filename → user label
-  serverFolders: Record<string, string>  // serverDirName → custom folder path
   serverProfiles: Record<string, string> // serverDirName → last used profile name
   charNames: Record<string, string>      // characterId → character name (ESI cache)
   lastActiveServer: string               // last-selected server dir name
@@ -16,7 +15,6 @@ interface StoreSchema {
 
 const defaults: StoreSchema = {
   descriptions: {},
-  serverFolders: {},
   serverProfiles: {},
   charNames: {},
   lastActiveServer: '',
@@ -52,14 +50,6 @@ export function deleteDescription(filename: string): void {
 }
 
 // ── Per-server memory ─────────────────────────────────────────────────────────
-
-export function getServerFolder(serverName: string): string | undefined {
-  return store().get('serverFolders')[serverName]
-}
-
-export function setServerFolder(serverName: string, folderPath: string): void {
-  store().set('serverFolders', { ...store().get('serverFolders'), [serverName]: folderPath })
-}
 
 export function getServerProfile(serverName: string): string | undefined {
   return store().get('serverProfiles')[serverName]
