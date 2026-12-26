@@ -5,9 +5,23 @@
 **Języki:**
 [English](../README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-CHT.md) · [Русский](README.ru.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md) · [Português (BR)](README.pt-BR.md) · [한국어](README.ko.md) · [日本語](README.ja.md)
 
+- [Profile i grupy](#profile-i-grupy)
 - [Folder ustawień](#wybór-folderu-ustawień)
 - [macOS: „Uszkodzony"](#pierwsze-kroki)
 - [Odinstalowanie](#odinstalowanie)
+
+---
+
+![EVE Settings Manager](screenshots/screenshot-macos.png)
+
+---
+
+## Profile i grupy
+
+- **Profile** — pozwalają jednej postaci przełączać się między ustawieniami w zależności od sytuacji. To te same profile, które widać w launcherze EVE.
+- **Grupy** — pozwalają różnym postaciom w tym samym profilu używać tych samych ustawień. Kliknij **+** obok kart grup, aby utworzyć nową. Postać lub konto może należeć do kilku grup.
+- **Kopiowanie w grupie** — otwórz grupę i kliknij zieloną ikonę w wierszu, aby skopiować jego ustawienia do pozostałych członków. Postacie spoza grupy pozostają bez zmian.
+- **Kopia zapasowa grupy** — zapisuje tylko pliki jej członków. Jeśli grupa została rozwiązana, przywrócenie kopii przywróci również ją.
 
 ---
 
@@ -86,7 +100,7 @@ Wszystkie trwałe dane są przechowywane lokalnie — nic nie jest wysyłane na 
 
 ## Budowanie ze źródeł
 
-**Wymagania:** Node.js 18+, pnpm
+**Wymagania:** Node.js 22.13+, pnpm
 
 ```bash
 git clone https://github.com/mintnick/eve-settings-manager.git

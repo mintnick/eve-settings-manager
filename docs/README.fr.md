@@ -5,9 +5,23 @@
 **Langues :**
 [English](../README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-CHT.md) · [Русский](README.ru.md) · [Deutsch](README.de.md) · [Español](README.es.md) · [Português (BR)](README.pt-BR.md) · [한국어](README.ko.md) · [日本語](README.ja.md) · [Polski](README.pl.md)
 
+- [Profils et groupes](#profils-et-groupes)
 - [Dossier de paramètres](#sélectionner-le-dossier-de-paramètres)
 - [macOS : « Endommagé »](#démarrage-rapide)
 - [Désinstallation](#désinstallation)
+
+---
+
+![EVE Settings Manager](screenshots/screenshot-macos.png)
+
+---
+
+## Profils et groupes
+
+- **Profils** — permettent à un même personnage de changer de paramètres selon la situation. Ce sont les mêmes profils que dans le launcher EVE.
+- **Groupes** — permettent à plusieurs personnages d’un même profil d’utiliser les mêmes paramètres. Cliquez sur **+** à côté des onglets de groupes pour en créer un. Un personnage ou un compte peut appartenir à plusieurs groupes.
+- **Copier au sein d’un groupe** — ouvrez un groupe et cliquez sur l’icône verte d’une ligne pour copier ses paramètres vers les autres membres. Les personnages hors du groupe ne sont pas modifiés.
+- **Sauvegarder un groupe** — enregistre uniquement les fichiers de ses membres. Si le groupe a été dissous, la restauration le recrée aussi.
 
 ---
 
@@ -86,7 +100,7 @@ Toutes les données persistantes sont stockées localement — rien n'est envoy�
 
 ## Compiler depuis les sources
 
-**Prérequis :** Node.js 18+, pnpm
+**Prérequis :** Node.js 22.13+, pnpm
 
 ```bash
 git clone https://github.com/mintnick/eve-settings-manager.git

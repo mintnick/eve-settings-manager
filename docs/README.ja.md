@@ -5,9 +5,23 @@
 **言語:**
 [English](../README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-CHT.md) · [Русский](README.ru.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md) · [Português (BR)](README.pt-BR.md) · [한국어](README.ko.md) · [Polski](README.pl.md)
 
+- [プロファイルとグループ](#プロファイルとグループ)
 - [設定フォルダーの選択](#設定フォルダーの選択)
 - [macOS：「壊れている」](#はじめに)
 - [アンインストール](#アンインストール)
+
+---
+
+![EVE Settings Manager](screenshots/screenshot-macos.png)
+
+---
+
+## プロファイルとグループ
+
+- **プロファイル**：同じキャラクターで、状況に応じて設定を切り替えられます。EVE ランチャーに表示されるプロファイルと同じものです。
+- **グループ**：同じプロファイル内の複数のキャラクターで、同じ設定を使えます。グループタブの横の **+** をクリックして作成します。1 つのキャラクターやアカウントを複数のグループに入れることもできます。
+- **グループ内でコピー**：グループを開き、行の緑色のアイコンをクリックすると、その設定がグループの他のメンバーにコピーされます。グループ外のキャラクターは変更されません。
+- **グループをバックアップ**：メンバーのファイルだけを保存します。グループを解散していても、復元するとグループも元に戻ります。
 
 ---
 
@@ -86,7 +100,7 @@ CCP/EVE/
 
 ## ソースからビルド
 
-**必要環境：** Node.js 18+、pnpm
+**必要環境：** Node.js 22.13+、pnpm
 
 ```bash
 git clone https://github.com/mintnick/eve-settings-manager.git

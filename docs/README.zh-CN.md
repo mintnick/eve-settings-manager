@@ -5,9 +5,23 @@
 **语言:**
 [English](../README.md) · [繁體中文](README.zh-CHT.md) · [Русский](README.ru.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md) · [Português (BR)](README.pt-BR.md) · [한국어](README.ko.md) · [日本語](README.ja.md) · [Polski](README.pl.md)
 
+- [配置文件和分组](#配置文件和分组)
 - [选择设置文件夹](#选择设置文件夹)
 - [macOS：「已损坏」](#下载安装)
 - [卸载](#卸载)
+
+---
+
+![EVE Settings Manager](screenshots/screenshot-macos.png)
+
+---
+
+## 配置文件和分组
+
+- **配置文件**：让同一个角色在不同情况下切换不同的设置，和 EVE 启动器里的配置文件是同一个东西。
+- **分组**：在同一个配置文件内，让不同的角色使用同一套设置。点击分组标签旁的 **+** 新建。一个角色或账户可以属于多个分组。
+- **在分组内复制**：打开一个分组，点击某一行的绿色图标，把它的设置复制给组内其他成员，不会影响组外的角色。
+- **备份分组**：只保存组内成员的文件。如果分组已经解散，恢复备份时会一并恢复。
 
 ---
 
@@ -86,7 +100,7 @@ CCP/EVE/
 
 ## 从源码构建
 
-**环境要求：** Node.js 18+、pnpm
+**环境要求：** Node.js 22.13+、pnpm
 
 ```bash
 git clone https://github.com/mintnick/eve-settings-manager.git

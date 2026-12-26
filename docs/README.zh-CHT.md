@@ -5,9 +5,23 @@
 **語言:**
 [English](../README.md) · [简体中文](README.zh-CN.md) · [Русский](README.ru.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md) · [Português (BR)](README.pt-BR.md) · [한국어](README.ko.md) · [日本語](README.ja.md) · [Polski](README.pl.md)
 
+- [設定檔與群組](#設定檔與群組)
 - [選擇設定資料夾](#選擇設定資料夾)
 - [macOS：「已損毀」](#下載安裝)
 - [解除安裝](#解除安裝)
+
+---
+
+![EVE Settings Manager](screenshots/screenshot-macos.png)
+
+---
+
+## 設定檔與群組
+
+- **設定檔**：讓同一個角色在不同情況下切換不同的設定，和 EVE 啟動器裡的設定檔是同一個東西。
+- **群組**：在同一個設定檔內，讓不同的角色使用同一套設定。點擊群組標籤旁的 **+** 新增。一個角色或帳號可以屬於多個群組。
+- **在群組內複製**：開啟一個群組，點擊某一列的綠色圖示，將它的設定複製給群組內其他成員，不會影響群組外的角色。
+- **備份群組**：只儲存群組成員的檔案。如果群組已經解散，還原備份時會一併還原。
 
 ---
 
@@ -86,7 +100,7 @@ CCP/EVE/
 
 ## 從原始碼建置
 
-**環境要求：** Node.js 18+、pnpm
+**環境要求：** Node.js 22.13+、pnpm
 
 ```bash
 git clone https://github.com/mintnick/eve-settings-manager.git
