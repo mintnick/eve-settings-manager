@@ -126,17 +126,6 @@ MIT — 詳細は [LICENSE](../LICENSE) を参照してください。
 
 ## 謝辞
 
-<table>
-  <tr>
-    <td align="center"><a href="https://github.com/Bombe"><img src="https://github.com/Bombe.png?size=160" width="80" alt="Bombe" /><br /><b>@Bombe</b></a></td>
-    <td>このアプリの初期バージョンに貢献していただきました。</td>
-  </tr>
-  <tr>
-    <td align="center"><a href="https://github.com/luna-duclos"><img src="https://github.com/luna-duclos.png?size=160" width="80" alt="luna-duclos" /><br /><b>@luna-duclos</b></a></td>
-    <td>Linux 版のビルドを追加していただきました。</td>
-  </tr>
-  <tr>
-    <td align="center"><a href="https://github.com/VenomKnightS"><img src="https://github.com/VenomKnightS.png?size=160" width="80" alt="VenomKnightS" /><br /><b>@VenomKnightS</b></a></td>
-    <td>キャラクターグループのアイデアを提案し、<a href="https://github.com/VenomKnightS/eve-settings-manager-groups">eve-settings-manager-groups</a> で最初に実装していただきました。</td>
-  </tr>
-</table>
+- <img src="avatars/Bombe.png" width="24" align="center" alt="" /> [@Bombe](https://github.com/Bombe)：このアプリの初期バージョンに貢献していただきました。
+- <img src="avatars/luna-duclos.png" width="24" align="center" alt="" /> [@luna-duclos](https://github.com/luna-duclos)：Linux 版のビルドを追加していただきました。
+- <img src="avatars/VenomKnightS.png" width="24" align="center" alt="" /> [@VenomKnightS](https://github.com/VenomKnightS)：キャラクターグループのアイデアを提案し、[eve-settings-manager-groups](https://github.com/VenomKnightS/eve-settings-manager-groups) で最初に実装していただきました。
