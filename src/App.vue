@@ -557,7 +557,7 @@ async function setLanguage(lang: string) {
 
         <div class="sidebar-divider" />
 
-        <div class="sidebar-section">
+        <div class="sidebar-section sidebar-backups">
           <div class="sidebar-label">{{ t('sidebar.backups') }}</div>
           <div
             v-for="backup in backupStore.backups"
@@ -615,6 +615,22 @@ async function setLanguage(lang: string) {
               :label="lang.label"
             />
           </el-select>
+        </div>
+        <div class="sidebar-tools">
+          <el-tooltip :content="isDark ? t('actions.lightMode') : t('actions.darkMode')" :hide-after="0" placement="top">
+            <el-icon class="theme-toggle-btn" @click="toggleTheme()">
+              <Sunny v-if="isDark" />
+              <Moon v-else />
+            </el-icon>
+          </el-tooltip>
+          <el-tooltip content="GitHub" :hide-after="0" placement="top">
+            <el-icon class="theme-toggle-btn" @click="openGitHub()">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.477 2 12c0 4.418 2.865 8.166 6.839 9.489.5.092.682-.217.682-.482 0-.237-.009-.868-.013-1.703-2.782.604-3.369-1.34-3.369-1.34-.454-1.156-1.11-1.463-1.11-1.463-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.831.092-.646.35-1.086.636-1.336-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.029-2.683-.103-.253-.446-1.27.098-2.647 0 0 .84-.269 2.75 1.025A9.578 9.578 0 0 1 12 6.836a9.59 9.59 0 0 1 2.504.337c1.909-1.294 2.747-1.025 2.747-1.025.546 1.377.202 2.394.1 2.647.64.699 1.028 1.592 1.028 2.683 0 3.842-2.339 4.687-4.566 4.935.359.309.678.919.678 1.852 0 1.336-.012 2.415-.012 2.741 0 .267.18.578.688.48C19.138 20.163 22 16.418 22 12c0-5.523-4.477-10-10-10z"/></svg>
+            </el-icon>
+          </el-tooltip>
+          <el-tooltip :content="t('actions.help')" :hide-after="0" placement="top">
+            <el-icon class="theme-toggle-btn" @click="infoDialog = true"><QuestionFilled /></el-icon>
+          </el-tooltip>
         </div>
       </aside>
 
@@ -832,26 +848,6 @@ async function setLanguage(lang: string) {
           </div>
         </div>
 
-        <!-- Action bar -->
-        <div class="action-bar">
-          <div class="action-bar-right">
-            <el-tooltip :content="isDark ? t('actions.lightMode') : t('actions.darkMode')" :hide-after="0" placement="top">
-              <el-icon class="theme-toggle-btn" @click="toggleTheme()">
-                <Sunny v-if="isDark" />
-                <Moon v-else />
-              </el-icon>
-            </el-tooltip>
-            <el-tooltip content="GitHub" :hide-after="0" placement="top">
-              <el-icon class="theme-toggle-btn" @click="openGitHub()">
-                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.477 2 12c0 4.418 2.865 8.166 6.839 9.489.5.092.682-.217.682-.482 0-.237-.009-.868-.013-1.703-2.782.604-3.369-1.34-3.369-1.34-.454-1.156-1.11-1.463-1.11-1.463-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.831.092-.646.35-1.086.636-1.336-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.029-2.683-.103-.253-.446-1.27.098-2.647 0 0 .84-.269 2.75 1.025A9.578 9.578 0 0 1 12 6.836a9.59 9.59 0 0 1 2.504.337c1.909-1.294 2.747-1.025 2.747-1.025.546 1.377.202 2.394.1 2.647.64.699 1.028 1.592 1.028 2.683 0 3.842-2.339 4.687-4.566 4.935.359.309.678.919.678 1.852 0 1.336-.012 2.415-.012 2.741 0 .267.18.578.688.48C19.138 20.163 22 16.418 22 12c0-5.523-4.477-10-10-10z"/></svg>
-              </el-icon>
-            </el-tooltip>
-            <el-tooltip :content="t('actions.help')" :hide-after="0" placement="top">
-              <el-icon class="theme-toggle-btn" @click="infoDialog = true"><QuestionFilled /></el-icon>
-            </el-tooltip>
-          </div>
-        </div>
-
       </div>
     </div>
 
@@ -1034,15 +1030,14 @@ html, body, #app {
   width: 184px;
   flex-shrink: 0;
   border-right: 1px solid var(--el-border-color);
-  overflow-y: auto;
-  overflow-x: hidden;
+  overflow: hidden;
   padding: 8px 0 0;
   background: var(--el-bg-color-page);
   display: flex;
   flex-direction: column;
 }
 .sidebar-lang {
-  margin-top: auto;
+  flex-shrink: 0;
   padding: 6px 8px;
   border-top: 1px solid var(--el-border-color-lighter);
   display: flex;
@@ -1057,7 +1052,9 @@ html, body, #app {
   flex-shrink: 0;
   color: var(--el-text-color-secondary);
 }
-.sidebar-section { padding: 0 4px; }
+.sidebar-section { flex-shrink: 0; padding: 0 4px; }
+/* Only the backup list scrolls, so the language and icons below stay visible */
+.sidebar-backups { flex: 1; min-height: 0; overflow-y: auto; }
 .sidebar-label {
   font-size: 16px;
   font-weight: 600;
@@ -1282,22 +1279,12 @@ html:not(.dark) { --profile-color: #042274; --group-color: #147614; }
 .settings-table .el-table__row:hover td.el-table__cell { background: var(--el-color-primary-light-8) !important; }
 .settings-table .el-table__header th.el-table__cell .cell { white-space: nowrap; }
 
-/* Action bar */
-.action-bar {
+.sidebar-tools {
   display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  box-sizing: border-box;
-  min-height: 45px;
-  padding: 6px 14px;
-  border-top: 1px solid var(--el-border-color);
-  background: var(--el-bg-color-page);
   flex-shrink: 0;
-}
-.action-bar-right {
-  display: flex;
-  align-items: center;
-  gap: 10px;
+  justify-content: center;
+  gap: 22px;
+  padding: 4px 8px 10px;
 }
 .theme-toggle-btn {
   cursor: pointer;
