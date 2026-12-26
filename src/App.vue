@@ -9,6 +9,7 @@ import { useGroupStore } from './stores/useGroupStore'
 import GroupBadges from './components/GroupBadges.vue'
 import GroupColorPicker from './components/GroupColorPicker.vue'
 import FileGroupsDialog from './components/FileGroupsDialog.vue'
+import GroupIcon from './components/GroupIcon.vue'
 import GroupDialog from './components/GroupDialog.vue'
 import type { CharFile, SettingsFile, Backup, Group } from './types'
 import {
@@ -25,7 +26,6 @@ import {
   Moon,
   Plus,
   EditPen,
-  PriceTag,
   User,
   Close,
   ArrowUp,
@@ -760,7 +760,7 @@ async function setLanguage(lang: string) {
                       <el-icon class="row-icon sync-icon" @click.stop="openSyncDialog(row)"><Share /></el-icon>
                     </el-tooltip>
                     <el-tooltip :content="t('group.edit')" :hide-after="0" placement="top">
-                      <el-icon class="row-icon group-edit-icon" @click.stop="fileGroupsDialog?.open(row, syncTargetLabel(row))"><PriceTag /></el-icon>
+                      <el-icon class="row-icon group-edit-icon" @click.stop="fileGroupsDialog?.open(row, syncTargetLabel(row))"><GroupIcon /></el-icon>
                     </el-tooltip>
                     <el-tooltip v-if="groupStore.activeGroup" :content="t('group.removeMember')" :hide-after="0" placement="top">
                       <el-icon class="row-icon group-remove-icon" @click.stop="removeFromGroup(row)"><Close /></el-icon>
@@ -819,7 +819,7 @@ async function setLanguage(lang: string) {
                       <el-icon class="row-icon sync-icon" @click.stop="openSyncDialog(row)"><Share /></el-icon>
                     </el-tooltip>
                     <el-tooltip :content="t('group.edit')" :hide-after="0" placement="top">
-                      <el-icon class="row-icon group-edit-icon" @click.stop="fileGroupsDialog?.open(row, syncTargetLabel(row))"><PriceTag /></el-icon>
+                      <el-icon class="row-icon group-edit-icon" @click.stop="fileGroupsDialog?.open(row, syncTargetLabel(row))"><GroupIcon /></el-icon>
                     </el-tooltip>
                     <el-tooltip v-if="groupStore.activeGroup" :content="t('group.removeMember')" :hide-after="0" placement="top">
                       <el-icon class="row-icon group-remove-icon" @click.stop="removeFromGroup(row)"><Close /></el-icon>
@@ -1317,7 +1317,7 @@ html:not(.dark) { --profile-color: #042274; --group-color: #147614; }
 .notes-icon:hover { color: var(--el-text-color-primary) !important; }
 .backup-icon { color: var(--el-color-primary) !important; }
 .sync-icon { color: #4caf6e !important; }
-.group-edit-icon { color: #e0912f !important; }
+.group-edit-icon { font-size: 20px !important; color: #e0912f !important; }
 .group-remove-icon { color: var(--el-text-color-secondary) !important; }
 .group-remove-icon:hover { color: var(--el-text-color-primary) !important; }
 .name-cell { display: flex; flex-direction: column; min-width: 0; line-height: 20px; }
